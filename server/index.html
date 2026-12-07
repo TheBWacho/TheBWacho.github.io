@@ -1,120 +1,1261 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crom's Bitter Indifference</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crom's Next Adventure — Server Portal &amp; Modlist (76 Mods)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+
+:root {
+  --bg-obsidian: #0d0b0a;
+  --bg-stone: #161210;
+  --bg-elevated: #1e1916;
+  --bg-hover: #27201b;
+  --bronze: #c59b5f;
+  --gold: #d4af37;
+  --bronze-dim: #8a6838;
+  --border-stone: #3d2f20;
+  --text-bone: #e8dfd3;
+  --text-stone: #a89984;
+  --text-muted: #786b59;
+  --ok: #4c8c57;
+  --warn: #c48a3a;
+  --danger: #a63a3a;
+  --font-display: 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background-color: var(--bg-obsidian);
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(197, 155, 95, 0.08) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 100%, rgba(212, 175, 55, 0.05) 0%, transparent 50%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+  color: var(--text-bone);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--bronze); text-decoration: none; transition: color 0.18s ease; }
+a:hover { color: var(--gold); }
+.wrap { max-width: 1380px; margin: 0 auto; padding: 24px 20px 64px; }
+.engraved-panel {
+  background: linear-gradient(180deg, rgba(30,25,22,0.96) 0%, rgba(22,18,16,0.98) 100%);
+  border: 1px solid var(--border-stone);
+  box-shadow: inset 0 1px 0 rgba(212, 175, 55, 0.14), 0 10px 28px rgba(0, 0, 0, 0.65);
+  border-radius: 6px;
+}
+.hero {
+  position: relative;
+  padding: 28px 28px 24px;
+  margin-bottom: 22px;
+  border-top: 2px solid var(--bronze);
+  border-bottom: 2px solid var(--bronze-dim);
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(197, 155, 95, 0.16);
+  pointer-events: none;
+  border-radius: 3px;
+}
+.hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.hero h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.7vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+}
+.hero-sub {
+  margin: 0;
+  color: var(--text-stone);
+  font-size: 0.95rem;
+}
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  border-radius: 4px;
+  background: rgba(13, 11, 10, 0.7);
+  border: 1px solid var(--border-stone);
+  color: var(--bronze);
+}
+.badge-ok { border-color: rgba(76, 140, 87, 0.55); color: #8fd19a; background: rgba(76, 140, 87, 0.14); }
+.badge-warn { border-color: rgba(196, 138, 58, 0.55); color: #f0be75; background: rgba(196, 138, 58, 0.14); }
+.badge-danger { border-color: rgba(166, 58, 58, 0.65); color: #f29b9b; background: rgba(166, 58, 58, 0.18); }
+.btn-discord {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.88rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #0d0b0a;
+  background: linear-gradient(180deg, #e0bd63 0%, #b88b4a 100%);
+  border: 1px solid #f0d78c;
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.btn-discord:hover { color: #0d0b0a; filter: brightness(1.08); transform: translateY(-1px); }
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 18px;
+  margin-bottom: 22px;
+}
+.search-input {
+  flex: 1 1 280px;
+  padding: 10px 14px;
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  color: var(--text-bone);
+  background: var(--bg-obsidian);
+  border: 1px solid var(--border-stone);
+  border-radius: 4px;
+  outline: none;
+}
+.search-input:focus { border-color: var(--bronze); box-shadow: 0 0 0 2px rgba(197, 155, 95, 0.2); }
+.pill-group { display: flex; flex-wrap: wrap; gap: 7px; }
+.pill {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-stone);
+  background: var(--bg-obsidian);
+  border: 1px solid var(--border-stone);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.pill:hover { border-color: var(--bronze-dim); color: var(--text-bone); }
+.pill.active {
+  background: linear-gradient(180deg, rgba(197,155,95,0.24) 0%, rgba(138,104,56,0.18) 100%);
+  border-color: var(--bronze);
+  color: var(--gold);
+}
+.mono { font-family: var(--font-mono); font-size: 0.82rem; }
+.toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  padding: 10px 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.75);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 9999;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.footer {
+  margin-top: 44px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-stone);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.collection-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  border-left: 3px solid var(--gold);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.collection-banner:hover {
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+.collection-title {
+  margin: 0 0 2px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.collection-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-stone);
+}
+.wrap { max-width: 1580px; }
+.mod-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 1280px) { .mod-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 980px) { .mod-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .mod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 440px) { .mod-grid { grid-template-columns: 1fr; } }
+.mod-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+.mod-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--bronze);
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  background: rgba(13,11,10,0.65);
+  border-bottom: 1px solid var(--border-stone);
+  font-size: 0.7rem;
+}
+.order-num {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--gold);
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+.cat-tag {
+  color: var(--text-stone);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 72%;
+}
+.thumb-link {
+  display: block;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #090807;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-stone);
+}
+.thumb-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.28s ease;
+}
+.mod-card:hover .thumb-link img { transform: scale(1.03); }
+.card-body {
+  padding: 10px 11px 11px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 6px;
+}
+.mod-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  line-height: 1.28;
+  color: var(--gold);
+}
+.hotkey-pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--gold);
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 3px;
+  padding: 2px 6px;
+  align-self: flex-start;
+}
+.mod-summary {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-bone);
+  flex: 1;
+}
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(61, 47, 32, 0.55);
+  font-size: 0.72rem;
+}
+.mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid var(--border-stone);
+  background: var(--bg-obsidian);
+  color: var(--bronze);
+  font-weight: 600;
+}
+.mini-btn:hover { border-color: var(--bronze); color: var(--gold); }
+.faq-section { margin-top: 42px; padding: 24px; }
+.faq-section h2 {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  color: var(--gold);
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.faq-item {
+  border: 1px solid var(--border-stone);
+  border-radius: 4px;
+  background: rgba(13,11,10,0.55);
+  margin-bottom: 10px;
+}
+.faq-item summary {
+  padding: 12px 16px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--bronze);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.faq-item summary::after { content: "+"; font-family: var(--font-mono); color: var(--gold); font-size: 1.1rem; }
+.faq-item[open] summary::after { content: "−"; }
+.faq-body { padding: 0 16px 14px; font-size: 0.9rem; color: var(--text-bone); }
+.empty-state { text-align: center; padding: 48px 20px; color: var(--text-stone); grid-column: 1 / -1; }
+
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 14px;
+}
+.nav-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bronze);
+  background: var(--bg-obsidian);
+  border: 1px solid var(--border-stone);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.nav-link-btn:hover { border-color: var(--gold); color: var(--gold); }
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+@media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+.panel-pad { padding: 12px 15px; }
+.panel-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.kv-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+@media (max-width: 640px) { .kv-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kv-box {
+  padding: 6px 9px;
+  background: rgba(13,11,10,0.65);
+  border: 1px solid var(--border-stone);
+  border-radius: 4px;
+}
+.kv-label { font-size: 0.66rem; color: var(--text-stone); text-transform: uppercase; letter-spacing: 0.04em; }
+.kv-val { font-family: var(--font-mono); font-size: 0.84rem; color: var(--text-bone); font-weight: 600; margin-top: 1px; }
+.copy-btn {
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--gold);
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.copy-btn:hover { background: rgba(212, 175, 55, 0.22); }
+.section-divider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 28px 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-stone);
+}
+.section-divider h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--gold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.thumb-link {
+  aspect-ratio: 1 / 1;
+}
+.mod-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 1380px) { .mod-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 1120px) { .mod-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .mod-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .mod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .mod-grid { grid-template-columns: 1fr; } }
+.mod-grid.list-view {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.mod-grid.list-view .mod-card {
+  display: grid;
+  grid-template-columns: 76px 1.6fr 1.2fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 14px;
+}
+.mod-grid.list-view .card-head {
+  grid-column: 2;
+  grid-row: 1;
+  background: none;
+  border-bottom: none;
+  padding: 0;
+  justify-content: flex-start;
+}
+.mod-grid.list-view .card-head .mod-title {
+  text-align: left;
+  font-size: 0.94rem;
+}
+.mod-grid.list-view .thumb-link {
+  grid-column: 1;
+  grid-row: 1;
+  width: 76px;
+  height: 76px;
+  border-bottom: none;
+  border: 1px solid var(--border-stone);
+  border-radius: 4px;
+}
+.mod-grid.list-view .card-body {
+  display: contents;
+}
+.mod-grid.list-view .tile-meta-row {
+  grid-column: 3;
+  grid-row: 1;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.mod-grid.list-view .card-foot {
+  grid-column: 4;
+  grid-row: 1;
+  padding-top: 0;
+  margin-top: 0;
+  grid-template-columns: auto auto auto;
+  gap: 6px;
+}
+.mod-grid.list-view .mini-btn {
+  padding: 5px 10px;
+  font-size: 0.72rem;
+}
+@media (max-width: 960px) {
+  .mod-grid.list-view .mod-card {
+    grid-template-columns: 64px 1fr;
+    gap: 8px 12px;
+  }
+  .mod-grid.list-view .thumb-link { width: 64px; height: 64px; grid-row: 1 / 4; }
+  .mod-grid.list-view .card-head { grid-column: 2; grid-row: 1; }
+  .mod-grid.list-view .tile-meta-row { grid-column: 2; grid-row: 2; justify-content: space-between; }
+  .mod-grid.list-view .card-foot { grid-column: 2; grid-row: 3; justify-content: start; }
+}
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.view-toggle {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding-right: 10px;
+  margin-right: 2px;
+  border-right: 1px solid var(--border-stone);
+  flex-shrink: 0;
+}
+.thumb-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.72);
+  pointer-events: none;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  background:
+    radial-gradient(circle 2.5px at 0 0, var(--gold) 70%, transparent 100%),
+    radial-gradient(circle 2.5px at 100% 0, var(--gold) 70%, transparent 100%),
+    radial-gradient(circle 2.5px at 0 100%, var(--gold) 70%, transparent 100%),
+    radial-gradient(circle 2.5px at 100% 100%, var(--gold) 70%, transparent 100%);
+  pointer-events: none;
+  opacity: 0.7;
+}
+.hero h1, .section-divider h2 {
+  text-shadow: 0 2px 14px rgba(212, 175, 55, 0.22), 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+.section-divider {
+  position: relative;
+}
+.section-divider::after {
+  content: "◆";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  transform: translateX(-50%);
+  background: var(--bg-obsidian);
+  padding: 0 10px;
+  color: var(--bronze);
+  font-size: 0.78rem;
+}
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: #0d0b0a; }
+::-webkit-scrollbar-thumb { background: #3d2f20; border-radius: 4px; border: 1px solid #59432a; }
+::-webkit-scrollbar-thumb:hover { background: var(--bronze-dim); }
+.controls-bar {
+  position: sticky;
+  top: 8px;
+  z-index: 40;
+  backdrop-filter: blur(8px);
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  box-shadow: inset 0 1px 0 rgba(212, 175, 55, 0.14), 0 8px 22px rgba(0, 0, 0, 0.75);
+}
+.pill.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.24);
+}
+.cat-tag {
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid rgba(61, 47, 32, 0.65);
+  background: rgba(13, 11, 10, 0.5);
+}
+.cat-char { color: #d9a79c; border-color: rgba(217, 167, 156, 0.3); }
+.cat-cloth { color: #c7a6d6; border-color: rgba(199, 166, 214, 0.3); }
+.cat-build { color: #d9bf8f; border-color: rgba(217, 191, 143, 0.3); }
+.cat-thrall { color: #d9938c; border-color: rgba(217, 147, 140, 0.3); }
+.cat-world { color: #8fc49e; border-color: rgba(143, 196, 158, 0.3); }
+.cat-ui { color: #9ab8d4; border-color: rgba(154, 184, 212, 0.3); }
+.mod-card {
+  cursor: pointer;
+}
+.mod-card:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.16), 0 10px 28px rgba(0, 0, 0, 0.75);
+}
+.card-head {
+  justify-content: center;
+  padding: 8px 10px;
+  background: rgba(13, 11, 10, 0.85);
+  border-bottom: 2px solid rgba(197, 155, 95, 0.35);
+}
+.faq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+@media (max-width: 860px) { .faq-grid { grid-template-columns: 1fr; } }
+.faq-item { margin-bottom: 0; }
+.back-top {
+  position: fixed;
+  bottom: 22px;
+  left: 22px;
+  padding: 8px 13px;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gold);
+  background: var(--bg-elevated);
+  border: 1px solid var(--bronze);
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.75);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 900;
+}
+.back-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+.card-head .mod-title {
+  width: 100%;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.84rem;
+}
+.tile-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+.tile-meta-row .hotkey-pill {
+  font-size: 0.65rem;
+  line-height: 1.2;
+  padding: 2px 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+  min-width: 0;
+}
+.tile-meta-row .cat-tag {
+  font-size: 0.65rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+  flex-shrink: 1;
+  min-width: 0;
+}
+.hotkey-pill {
+  color: #ffe07d;
+  background: rgba(212, 175, 55, 0.2);
+  border: 1px solid #d4af37;
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.22);
+  font-weight: 600;
+}
+.hotkey-pill.none {
+  color: var(--text-muted);
+  background: rgba(13, 11, 10, 0.55);
+  border-color: rgba(61, 47, 32, 0.55);
+  box-shadow: none;
+  font-weight: 400;
+}
+.card-foot {
+  display: grid;
+  grid-template-columns: auto 1.15fr 1fr;
+  gap: 4px;
+  padding-top: 7px;
+  margin-top: auto;
+}
+.mini-btn {
+  justify-content: center;
+  text-align: center;
+  padding: 4px 5px;
+  font-size: 0.63rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.mini-btn.disabled {
+  opacity: 0.38;
+  cursor: default;
+  pointer-events: none;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 4, 3, 0.82);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+.modal-backdrop.open { display: flex; }
+.modal-card {
+  width: 100%;
+  max-width: 840px;
+  height: 520px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 20px 22px;
+  position: relative;
+}
+.modal-body-grid {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 18px;
+  align-items: start;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-top: 12px;
+  padding-right: 4px;
+}
+@media (max-width: 680px) {
+  .modal-card { height: auto; max-height: 90vh; }
+  .modal-body-grid { grid-template-columns: 1fr; }
+}
+.modal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-stone);
+  flex-shrink: 0;
+}
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: var(--bg-obsidian);
+  border: 1px solid var(--border-stone);
+  color: var(--gold);
+  font-size: 1.1rem;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.modal-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--border-stone);
+  margin: 0;
+  display: block;
+}
+.modal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.modal-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 0.86rem;
+  color: var(--text-bone);
+}
+.modal-list li { margin-bottom: 4px; }
+</style>
 </head>
 <body>
+<div class="wrap">
+  <header class="hero engraved-panel">
+    <div class="hero-top">
+      <div>
+        <h1 id="srvTitle">Crom's Next Adventure</h1>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn-discord" href="https://discord.gg/gmgJWXzHSC" target="_blank" rel="noopener noreferrer">
+          <span>Join Us</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
 
-    <header>
-        <h1>Croms Bitter Indifference</h1>
-    </header>
+    <div class="action-bar">
+      <button class="nav-link-btn" id="refreshBtn">↻ Refresh Live Status</button>
+      <a class="nav-link-btn" href="#modlist">Modlist (76)</a>
+      <a class="nav-link-btn" href="#faq">Player FAQ</a>
+      <a class="nav-link-btn" href="http://98.165.20.97:89/" target="_blank" rel="noopener noreferrer">Raw Server Panel ↗</a>
+    </div>
+  </header>
 
-    <nav>
-        <ul>
-            <li><a href="#" class="active" onclick="openTab(event, 'home')">Home</a></li>
-            <li><a href="#" onclick="openTab(event, 'races')">Races</a></li>
-            <li><a href="#" onclick="openTab(event, 'mods')">Mod List</a></li>
-            <li><a href="#" onclick="openTab(event, 'rules')">Rules</a></li>
-        </ul>
-    </nav>
-
-    <main>
-        <div class="content-area">
-            
-            <section id="home" class="tab-content">
-                <h2>Message from the Admin</h2>
-                <p>Welcome to our custom Conan Exiles experience. Survive, build, and dominate in a land where custom lore meets brutal combat.</p>
-                <p>Check the tabs above to explore our unique race system, the current mod configuration, and our server rules.</p>
-            </section>
-
-            <section id="races" class="tab-content">
-                <h2>Custom Races</h2>
-                <p>Choose your lineage wisely. Each race brings its own history to the Exiled Lands.</p>
-                <ul class="race-list">
-                    <li><strong>Human:</strong> Adaptable and ambitious.</li>
-                    <li><strong>Elven:</strong> Ancient keepers of magic.</li>
-                    <li><strong>Dwarven:</strong> Masters of stone and steel.</li>
-                    <li><strong>Fae:</strong> Flighty and mysterious spirits.</li>
-                    <li><strong>Other Worlder:</strong> Those from beyond the veil.</li>
-                    <li><strong>Goblinoid:</strong> Savage and resilient.</li>
-                </ul>
-            </section>
-
-            <section id="mods" class="tab-content">
-                <h2>Server Mod List</h2>
-                <p>Our server uses a curated list of mods to enhance gameplay and roleplay immersion. Click any mod to view its Workshop page.</p>
-                <div id="mod-container">
-                    <p><em>Loading mod data from the archives...</em></p>
-                </div>
-            </section>
-
-            <section id="rules" class="tab-content">
-                <h2>Server Laws & Code of Conduct</h2>
-                <p class="rule-intro">By entering the Exiled Lands, you agree to the following digital signature. Failure to comply results in exile (ban).</p>
-
-                <div class="rule-block">
-                    <h3>1. Mandatory Discord & Clans</h3>
-                    <ul>
-                        <li><strong>Discord is mandatory.</strong> Leaving the Discord will result in the deletion of your base and character.</li>
-                        <li><strong>Clan Membership:</strong> All players must be in a clan (Max 5 players). Solo players not in a clan may be deleted.</li>
-                    </ul>
-                </div>
-
-                <div class="rule-block">
-                    <h3>2. Building & Bases</h3>
-                    <ul>
-                        <li><strong>Limit:</strong> One base per Clan. No satellite bases.</li>
-                        <li><strong>Dimensions:</strong> Max size 25x25x15. Everything must fit in this footprint.</li>
-                        <li><strong>Piece Count:</strong> 1500 build pieces / 250 placeables. (+250 build/+25 placeables per extra member).</li>
-                        <li><strong>Foundations:</strong> Max 2 stacked foundations. No floating bases or invisible pillars.</li>
-                        <li><strong>Location:</strong> Do NOT build near POIs, temples, admin builds, or resource spawns. If there is an "eye" marker on the map, do not build there.</li>
-                    </ul>
-                </div>
-
-                <div class="rule-block">
-                    <h3>3. Benches & Followers</h3>
-                    <ul>
-                        <li><strong>Workstations:</strong> 1 of each per clan (Exceptions: 2 for furnaces, grinders, presses, and dryers).</li>
-                        <li><strong>Travel:</strong> No map rooms at bases (Use /warps and /home). No benches or wheels outside of base limits.</li>
-                        <li><strong>Followers:</strong> Max 3 following (with Authority perk). Max 4 pets and 4 thralls guarding per clan.</li>
-                        <li><strong>Total Count:</strong> Keep total placed thralls/pets to 20 or less. All others must stay in storage.</li>
-                    </ul>
-                </div>
-
-                <div class="rule-block">
-                    <h3>4. Conduct & RP</h3>
-                    <ul>
-                        <li><strong>Theft:</strong> Stealing is strictly prohibited and can lead to a ban.</li>
-                        <li><strong>RP/ERP:</strong> This is an RP server. ERP must be private (at base) and kept to whispers. No public nudity.</li>
-                        <li><strong>Absences:</strong> Notify Admins in Discord if you will be away for more than 10 days.</li>
-                        <li><strong>Admin Authority:</strong> Do not lawyer the rules. Admin words are final. Toxic behavior or arguing results in an immediate ban.</li>
-                    </ul>
-                </div>
-
-                <p class="rule-footer">
-                    <em>Using the passwords to bypass doors is your digital signature that you are 18+ and agree to these terms.</em>
-                </p>
-            </section>
+  <section class="grid-2">
+    <article class="engraved-panel panel-pad">
+      <h2 class="panel-title">
+        <span>Server Status &amp; Connection</span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="badge badge-ok" id="statusBadge">Status: Checking...</span>
+          <span class="badge" id="modsSizeBadge">76 Mods • 34.6 GB</span>
+        </span>
+      </h2>
+      <p class="hero-sub" id="srvSub" style="margin:0 0 8px;font-size:0.82rem">Conan Exiles Enhanced (UE 5.8.2) • Exiled Lands • North America</p>
+      <div class="kv-grid">
+        <div class="kv-box">
+          <div class="kv-label">Direct Connect IP:Port</div>
+          <div class="kv-val" style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <span id="directIp">98.165.20.97:7009</span>
+            <button class="copy-btn" onclick="copyText(document.getElementById('directIp').textContent)">Copy</button>
+          </div>
         </div>
+        <div class="kv-box">
+          <div class="kv-label">Next Restart (Local Time)</div>
+          <div class="kv-val" style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+            <span id="restartLocal">--</span>
+            <span class="mono" style="color:var(--gold);font-size:0.78rem" id="restartCountdown">in --h --m</span>
+          </div>
+        </div>
+        <div class="kv-box">
+          <div class="kv-label">Game Mode</div>
+          <div class="kv-val" id="gameMode">PvE</div>
+        </div>
+        <div class="kv-box">
+          <div class="kv-label">Password</div>
+          <div class="kv-val" id="pwStatus">Protected</div>
+        </div>
+      </div>
+    </article>
 
-        <aside class="sidebar">
-            <h3>Server Info</h3>
-            <p><strong>Status:</strong> <span id="status-text" style="color: #a69a85;">Checking...</span></p>
-            <p><strong>Map:</strong> The Exiled Lands</p>
-            
-            <button class="btn-copy" onclick="copyIP()">Copy Server IP</button>
-            
-            <a href="https://discord.gg/gmgJWXzHSC" target="_blank" class="btn-discord">Join Our Discord</a>
-        </aside>
-    </main>
+    <article class="engraved-panel panel-pad">
+      <h2 class="panel-title">Server Rates &amp; Rules</h2>
+      <div class="kv-grid-4" id="rulesGrid"></div>
+    </article>
+  </section>
 
-    <footer>
-        <p>&copy; 2026 - ᗷᗯᗩᑕᕼO -</p>
-    </footer>
+  <div class="section-divider" id="modlist">
+    <h2>Active Server Modlist (Load Order #01–#76)</h2>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <a class="nav-link-btn" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3852517119" target="_blank" rel="noopener noreferrer" style="padding:5px 12px;font-size:0.74rem;border-color:var(--gold);color:var(--gold)">Steam Collection (76 Mods) ↗</a>
+      <span class="badge" id="visibleCount">Showing 76 of 76</span>
+    </div>
+  </div>
 
-    <script src="script.js"></script>
+  <section class="controls-bar engraved-panel">
+    <input type="search" id="searchInput" class="search-input" placeholder="Search mods by name, feature, bench, or category...">
+    <div class="filter-row">
+      <div class="view-toggle" role="group" aria-label="View mode">
+        <button type="button" class="pill active" id="viewTilesBtn" onclick="setViewMode('tiles')">Tiles</button>
+        <button type="button" class="pill" id="viewListBtn" onclick="setViewMode('list')">List</button>
+      </div>
+      <div class="pill-group" id="catPills"></div>
+    </div>
+  </section>
+
+  <main class="mod-grid" id="modGrid"></main>
+
+  <section class="faq-section engraved-panel" id="faq">
+    <h2>Player FAQ &amp; Troubleshooting Guide</h2>
+    <div class="faq-grid">
+    <details class="faq-item">
+      <summary>How do I open Tot! Custom & edit my character's appearance or outfit transmog?</summary>
+      <div class="faq-body">Use the <strong>Tot! Custom</strong> menu (accessible via your character radial/hotkey) for all body sliders, faces, hair, tattoos, skin shine, and outfit transmog. <strong>Do not</strong> use the vanilla Orb of Nergal or the Emberlight Vanity Mirror—those can overwrite or reset your Tot! Custom profile.</div>
+    </details>
+<details class="faq-item">
+      <summary>How do High Heels height offsets work, and why do my feet clip or float?</summary>
+      <div class="faq-body"><strong>High Heels System (#19)</strong> adjusts your character's vertical stance so heeled footwear sits cleanly on the ground. Avoid stacking manual vertical height offsets in Tot! Custom at the same time as High Heels footwear, and stand up from <strong>Let Me Crawl (#45)</strong> if your stance gets stuck.</div>
+    </details>
+<details class="faq-item">
+      <summary>Why is my character covered in mud/grime even with HD Cleaner Bodies?</summary>
+      <div class="faq-body"><strong>You're So Dirty - Enhanced (#55)</strong> dynamically applies dirt and grime over your clean <strong>HD Cleaner Bodies (#5)</strong> skin texture as you travel and fight. Swim or wash in water to clean off.</div>
+    </details>
+<details class="faq-item">
+      <summary>Why can't I see modded items, or why does my character have invisible limbs/seams?</summary>
+      <div class="faq-body">Invisible limbs or neck/wrist seams usually happen when equipping non-WonderBody gear without fitting it through <strong>Tot! Custom (#76)</strong>. Re-apply your saved Tot! Custom preset or use Tot! Custom's armor/hide slots. If modded items are missing entirely, verify Steam finished downloading all 76 Workshop updates.</div>
+    </details>
+<details class="faq-item">
+      <summary>How do Boats & Tojin Deadly Waters work together?</summary>
+      <div class="faq-body"><strong>Tojin Deadly Waters (#44)</strong> makes rivers and deep water hazardous instead of a free escape. Use craftable rafts and sailing vessels from <strong>Float My Boat - Enhanced (#43)</strong> to safely ferry yourself, cargo, and followers across water.</div>
+    </details>
+<details class="faq-item">
+      <summary>How do thrall limits, Extended Stats, and swimming followers work?</summary>
+      <div class="faq-body"><strong>Followers Can Swim (#60)</strong> lets thralls and pets swim instead of walking underwater. <strong>Extended Thrall Stats (#61)</strong> adds exact melee/ranged damage multipliers and HP-per-Vitality breakdowns to your follower stat screen. For deep water, still ferry followers on Boats.</div>
+    </details>
+<details class="faq-item">
+      <summary>How do I use Simple Minimap, Inventory Compactor, Chest Labels, and Tot! Immersive HUD?</summary>
+      <div class="faq-body"><strong>Simple Minimap (#46)</strong> can be dragged, scaled, and customized with map markers; <strong>Tot! Immersive HUD (#75)</strong> dynamically declutters bars; <strong>Inventory Compactor (#48)</strong> tidies stacks; and <strong>Chest Labels (#51)</strong> lets you name storage containers. If the minimap overlaps HUD elements, adjust its scale/position in Simple Minimap settings.</div>
+    </details>
+<details class="faq-item">
+      <summary>How do I place Interior Wallpapers, Beyond Stations, and Clutter close together?</summary>
+      <div class="faq-body"><strong>Less Building Placement Restrictions (#64)</strong> relaxes collision and overlap rules so you can snap <strong>Lisa's Interior Walls (#29)</strong>, tuck compact <strong>Beyond Stations (#38)</strong> into tight rooms, and layer <strong>Pan's Medieval Clutter (#36)</strong> / <strong>Beyond Decor II (#35)</strong>. <strong>No UI Pop Up For Decors (#58)</strong> hides annoying '[E] Interact' popups on decor.</div>
+    </details>
+<details class="faq-item">
+      <summary>What do I do if I get a Mod Mismatch error or a long initial load screen?</summary>
+      <div class="faq-body">This server runs <strong>76 UE 5.8.2 Enhanced mods (~30+ GB)</strong>. If you see a Mod Mismatch, close Conan Exiles, let Steam finish all Workshop downloads, and verify your load order matches the server. On first launch, allow shader compilation to complete without force-closing.</div>
+    </details>
+      </div>
+  </section>
+
+  <footer class="footer">
+    <span>Crom's Next Adventure • Server Portal &amp; 76-Mod Guide</span>
+    <span>Exact Load Order #01–#76 • Self-Contained Edition</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast">Copied</div>
+<button type="button" class="back-top" id="backTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Top</button>
+
+<div class="modal-backdrop" id="detailModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card engraved-panel" id="detailModalBody"></div>
+</div>
+
+<script>
+const API_URL = "http://98.165.20.97:89/api/status";
+const FALLBACK = {"ServerName": "Crom's Next Adventure", "Status": "Online", "Running": true, "MapName": "Exiled Lands", "GameMode": "PvE", "Region": "North America", "PasswordProtected": true, "PlayersCount": 0, "MaxPlayers": "20", "Uptime": "--:--:--", "NextRestart": "Next Restart: 03:00", "LiveTickFps": "-- FPS", "TickRate": "45", "ModsTotalSize": "34.6 GB", "DirectConnect": "98.165.20.97:7009", "PerfTick": [15, 14, 15, 14, 15, 14, 15, 14, 15, 14], "OnlinePlayers": [], "PeakToday": 0, "PeakAllTime": 0, "ServerRules": {"BuildingDamage": "Disabled", "XpRate": "2.00", "HarvestRate": "2.00", "DeathRule": "Keep Inventory", "ClanMaxSize": "6", "PurgeEnabled": "Enabled", "AvatarsEnabled": "Disabled", "CraftingRate": "0.75", "ThrallRate": "1.00"}};
+const MODS = [{"order": 1, "id": "3722388367", "title": "ModControlPanel (Enhanced)", "category": "UI & QoL", "preview": "https://images.steamusercontent.com/ugc/16776953018834414832/4F2ACD9D888F32D3E088EF43EFE8CDB4109AB4E6/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3722388367", "summary": "Centralized mod settings hub (Shift + End) allowing players to view and customize client-side options for supported mods.", "hotkey": "Shift + End", "discord": "https://discord.gg/gbAjAgS", "updated": "2026-09-15", "benches": [], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)", "Requires compatible supporting mods (e.g., MCPWidgets, LBPR) to populate options"], "author": "Xevyr (Enhanced port)", "hotkeyShort": "Shift+End"}, {"order": 2, "id": "3741684658", "title": "Emberlight Enhanced 1.0.5", "category": "Gameplay & World", "preview": "https://images.steamusercontent.com/ugc/9274817670566244979/151A6B64F3E39D87353D9C5C2894606006E5BD86/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3741684658", "summary": "Five pillars: Core (QoL, barrels, Cuisine!), Chroma (building/item tinting), Homestead (horticulture, animal husbandry/breeding), Carnage (weapons, armors, custom thrall spawns), and Vanity (character/thrall appearance). Benches: Horticulture / farming stations, Animal husbandry & breeding pens, Cuisine! serving/cooking stations.", "hotkey": "", "discord": "https://discord.gg/EHTSeJtu2W", "updated": "2026-09-16", "benches": ["Horticulture / farming stations", "Animal husbandry & breeding pens", "Cuisine! serving/cooking stations"], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)"], "author": "Emberlight Team (Enhanced port)", "hotkeyShort": ""}, {"order": 3, "id": "3721087981", "title": "[Enhanced] Senjas Admin Tools v.2.0.4", "category": "UI & QoL", "preview": "https://images.steamusercontent.com/ugc/11488633103907033936/07856A47DC02F5C0566FCA7492C61AC7386B1ADF/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3721087981", "summary": "Server administration & maintenance toolkit used by staff to keep world structures and event spaces running smoothly.", "hotkey": "", "discord": "https://discord.gg/tzq8Ccn", "updated": "2026-09-22", "benches": ["Construction Hammer (Decoration tab) for Senjas Trash Bins"], "currencies": [], "deps": ["Conan Exiles: Enhanced!"], "author": "Senja (Enhanced port)", "hotkeyShort": ""}, {"order": 4, "id": "3729384808", "title": "Grims Wonderbody Reupload Enhanced", "category": "Character & Hair", "preview": "https://images.steamusercontent.com/ugc/15281041042895007645/3FC1257F9C4C6F22B4CA73CCB862C683C4AE270A/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3729384808", "summary": "Female body mesh replacer featuring altered topology, custom weights, and anatomical adjustments for Conan Exiles: Enhanced.", "hotkey": "", "discord": "https://discord.gg/3Ha7s9KcD7", "updated": "2026-09-17", "benches": [], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)", "Compatible with Tot!Custom and IQOL"], "author": "GrimSovereign (Enhanced port)", "hotkeyShort": ""}, {"order": 5, "id": "3813257908", "title": "HD Cleaner Bodies", "category": "Character & Hair", "preview": "https://images.steamusercontent.com/ugc/18071522142599079652/D7B7CDB7FCC8E435E8E4D5277FA71B8F6772C1A5/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3813257908", "summary": "4K female body texture overhaul removing baked-in dirt, harsh under-breast shading, and low-res skin pores, with updated nipple textures.", "hotkey": "", "discord": "https://discord.gg/8K5zVQ28Vn", "updated": "2026-10-09", "benches": [], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)", "Compatible with Wonderbody, Nova Female Body, Aquilonian Females Enhanced, Devious Desires"], "author": "Aliwa", "hotkeyShort": ""}, {"order": 6, "id": "3753757942", "title": "[Enhanced] Female New Faces", "category": "Character & Hair", "preview": "https://images.steamusercontent.com/ugc/16034500572691387411/353114611917EE41568193FCD68342416AE3503D/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3753757942", "summary": "Reworked female head meshes inspired by characters from Life is Strange, Detroit: Become Human, The Witcher 3, Nier: Automata, with preconfigured LODs.", "hotkey": "", "discord": "", "updated": "2026-12-07", "benches": [], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)", "Tot!Custom recommended/compatible"], "author": "mr.weaz", "hotkeyShort": ""}, {"order": 7, "id": "3836284033", "title": "[Enhanced] Male New Faces", "category": "Character & Hair", "preview": "https://images.steamusercontent.com/ugc/13441349700729889212/2831305FA17C9C75044967FFAD1682D32CEB06DB/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3836284033", "summary": "Male counterpart to Female New Faces adding custom male head meshes and facial presets for character creation.", "hotkey": "", "discord": "", "updated": "2026-11-14", "benches": [], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)", "Tot!Custom recommended/compatible"], "author": "mr.weaz", "hotkeyShort": ""}, {"order": 8, "id": "3721177576", "title": "[Enhanced] Face It", "category": "Character & Hair", "preview": "https://images.steamusercontent.com/ugc/13167220399719787899/F58DCAC285AC02194826503CD15CCE47F3A0173E/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3721177576", "summary": "Adds new male and female face options, Tot!Custom compatible complexions, wrinkles, eyebrows, and wearable eyelashes.", "hotkey": "", "discord": "https://discord.gg/ByU4GsZNM", "updated": "2026-11-19", "benches": [], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)", "Tot!Custom"], "author": "dame.en.noir", "hotkeyShort": ""}, {"order": 9, "id": "3847680460", "title": "Agony's Salon", "category": "Character & Hair", "preview": "https://images.steamusercontent.com/ugc/18057858517472991598/4C0FDD71AF93C5A5897CBA051AD14C47A8037F41/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3847680460", "summary": "Massive hair/cosmetology mod adding male/female hairstyles, attachable beards, and accessory bangs/ponytails.", "hotkey": "", "discord": "https://discord.gg/wvmXpGKBfK", "updated": "2026-12-05", "benches": [], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)", "Tot!Custom (load order note: hair/salon mods typically placed before Tot!Custom)"], "author": "Agony", "hotkeyShort": ""}, {"order": 10, "id": "3734199233", "title": "Ostavar: Salon", "category": "Character & Hair", "preview": "https://images.steamusercontent.com/ugc/15833171331715396700/24BA7FA3F9F7794EC5248DF657D07306BFCA6D1F/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3734199233", "summary": "Adds ~60 female hairstyles and ~50 male hairstyles with physics applied where applicable.", "hotkey": "", "discord": "https://discord.gg/TPDnNXVg65", "updated": "2026-09-16", "benches": [], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)", "Tot!Sudo and Tot!Custom recommended (required for certain hair dye features)"], "author": "Dani", "hotkeyShort": ""}, {"order": 11, "id": "3731128190", "title": "Hair We Go", "category": "Character & Hair", "preview": "https://images.steamusercontent.com/ugc/17934551355572618974/37B63BB52E0DA224580FF8B17458CBB3A968EE28/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3731128190", "summary": "Adds additional custom haircuts for character creation in Conan Exiles: Enhanced.", "hotkey": "", "discord": "https://discord.gg/3znFRJjTjm", "updated": "2026-11-13", "benches": [], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)"], "author": "dame.en.noir", "hotkeyShort": ""}, {"order": 12, "id": "3793414116", "title": "Evils Enhanced Emporium", "category": "Character & Hair", "preview": "https://images.steamusercontent.com/ugc/16761848463206754831/73BD11A15FAB685FBA846A955234C46BCF3A8637/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3793414116", "summary": "Cosmetic and roleplay item/accessory emporium (ears, horns, antlers, custom gear/assets) updated for Enhanced. Benches: Custom crafting benches (e.g., Evils Workbench / Loom of Evil in EvilGrin mod suite).", "hotkey": "", "discord": "", "updated": "2026-11-13", "benches": ["Custom crafting benches (e.g., Evils Workbench / Loom of Evil in EvilGrin mod suite)"], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)"], "author": "EvilGrin", "hotkeyShort": ""}, {"order": 13, "id": "3773878902", "title": "Wicked Characters", "category": "Character & Hair", "preview": "https://images.steamusercontent.com/ugc/12638286225402163054/92739F186759715B5819E07C05A7CEB5B88ABD07/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3773878902", "summary": "Gothic, horror, and fantasy character customization elements (non-human features, custom ears, horns, orc/vampire/feline race aesthetics).", "hotkey": "", "discord": "https://discord.gg/NN6A58YrgN", "updated": "2026-09-20", "benches": [], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)"], "author": "AGmods", "hotkeyShort": ""}, {"order": 14, "id": "3722132350", "title": "Cookies Skinnery Enhanced 1.1.0", "category": "Character & Hair", "preview": "https://images.steamusercontent.com/ugc/18428154187060262346/FF93FC4A0922403830571D35B0E2E6E227A9FAF2/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3722132350", "summary": "Realistic-aesthetic character customization adding tattoos, warpaints, fantasy skins, complexions, scars, scar-tattoos, makeup, and accessories (e.g., elf ears).", "hotkey": "", "discord": "https://discord.gg/KT9Dxu2qve", "updated": "2026-10-07", "benches": [], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)", "Tot!Custom", "IQOL"], "author": "Cookie | Das Keks", "hotkeyShort": ""}, {"order": 15, "id": "3766763946", "title": "Agony's Attic: Enhanced", "category": "Clothing & Armor", "preview": "https://images.steamusercontent.com/ugc/10321560885079368279/E3D23F1786F2BCBF845C3148DF1216E6367C814F/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3766763946", "summary": "Lore-friendly character clothing, Victorian and Hyborian-aged attire, moveable accessories, warpaints, and racial equipment.", "hotkey": "", "discord": "https://discord.gg/PxcVXApVTJ", "updated": "2026-09-27", "benches": [], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)", "Tot!Custom (soft/full requirement for scars, body hair, warpaints)"], "author": "Agony", "hotkeyShort": ""}, {"order": 16, "id": "3782941793", "title": "Regalia of Xotal", "category": "Clothing & Armor", "preview": "https://images.steamusercontent.com/ugc/10564203373545008855/F6722593A1496C2181F9073F61A142A490A31F27/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3782941793", "summary": "Custom Hyborian/Xuchotl-inspired armor and cloth attire mod (Cloth-Mod.pak).", "hotkey": "", "discord": "", "updated": "2026-10-14", "benches": [], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)"], "author": "Zlata Amaranth / Cloth-Mod", "hotkeyShort": ""}, {"order": 17, "id": "3754496802", "title": "Ancient Threads", "category": "Clothing & Armor", "preview": "https://images.steamusercontent.com/ugc/16853348110516284244/1BADB5A57501CDBFC152DA57010C603E86BA58BA/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3754496802", "summary": "Clothing and armor fashion mod introducing historical Bronze-Age, Greek, and Roman-inspired attire.", "hotkey": "", "discord": "https://discord.gg/JTBnAyfyuJ", "updated": "2026-12-06", "benches": [], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)"], "author": "dame.en.noir", "hotkeyShort": ""}, {"order": 18, "id": "3805278788", "title": "Wild Coverings - Enhanced", "category": "Clothing & Armor", "preview": "https://images.steamusercontent.com/ugc/14856560734412623981/2A721DE92C619EFE84368105A145DAC4D5936A8B/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3805278788", "summary": "Lightweight, craftable, dyeable primitive upper and lower coverings made of leaf, leather, and hide for early-tier survival aesthetics. Benches: Handcrafted / early-game survival crafting.", "hotkey": "", "discord": "", "updated": "2026-09-24", "benches": ["Handcrafted / early-game survival crafting"], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)"], "author": "ArliGames", "hotkeyShort": ""}, {"order": 19, "id": "3731474693", "title": "High Heels System 3.2.10", "category": "Clothing & Armor", "preview": "https://images.steamusercontent.com/ugc/18220463145202540831/8422262CE20B8CACCA20D02931D49747BA19FA7C/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3731474693", "summary": "Over 30 craftable high-heeled footwear options with dynamic character height increases, custom footstep sound effects, and High Heels API. Benches: Armourer's Bench (vanilla-styled heels require unlocking corresponding vanilla feats).", "hotkey": "", "discord": "", "updated": "2026-09-15", "benches": ["Armourer's Bench (vanilla-styled heels require unlocking corresponding vanilla feats)"], "currencies": [], "deps": ["Conan Exiles: Enhanced (UE5)", "Character height alignment sensitive (standard ~180 baseline recommended to avoid floating glitch)"], "author": "Whiskey", "hotkeyShort": ""}, {"order": 20, "id": "3742408955", "title": "GrimProductions Enhanced", "category": "Clothing & Armor", "preview": "https://images.steamusercontent.com/ugc/11717798204453665005/94CE3CBA2DBC74920BEC1A203EF6AED4FD43E219/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3742408955", "summary": "UE5/Enhanced rebuild of GrimProductions adding custom cosmetic outfits, accessories, and racial items (Elven Zarula, Barbarian, Lady Death, Talon, Undertaker, Infernal outfits, Maleficent Horns).", "hotkey": "", "discord": "https://discord.gg/Bf9Mg6P5qZ", "updated": "2026-09-16", "benches": [], "currencies": [], "deps": ["ToT!Custom (Required; game will crash without it)", "High Heels System (Recommended/Required so heels do not sink into ground)", "WonderBody (Optional, recommended for intended body proportions)"], "author": "GrimSovereign", "hotkeyShort": ""}, {"order": 21, "id": "3775039607", "title": "Akihabara Design Enhanced", "category": "Clothing & Armor", "preview": "https://images.steamusercontent.com/ugc/10444813230226274586/5299A38D6A39AB0EA514D05BFE9259655B08900C/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3775039607", "summary": "UE5/Enhanced decorative armor sets (Nightwardem, Dark Elf, Flame Sakitama, Raiden Shogun, Shenhe, Ganyu, Eula, Hunter, Capricorn), clothing, accessories, physics hairstyles, tattoos, wings, and tails.", "hotkey": "F3", "discord": "https://discord.gg/yyEHTPYrJt", "updated": "2026-10-20", "benches": [], "currencies": [], "deps": [], "author": "Yukina", "hotkeyShort": "F3"}, {"order": 22, "id": "3726938483", "title": "Immersive Armors Enhanced 1.1.5", "category": "Clothing & Armor", "preview": "https://images.steamusercontent.com/ugc/10622574689988800469/8C86C3DD595889CAA46422FC2893A1FED8212CA6/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3726938483", "summary": "Enhanced/UE5 port of Immersive Armors adding a large collection of lore-friendly armors, clothing options, and accessories.", "hotkey": "", "discord": "https://discord.gg/szVrGj42cU", "updated": "2026-10-26", "benches": [], "currencies": [], "deps": ["ToT!Custom (Recommended/Required for framework integration depending on build)"], "author": "Cookie | Das Keks (Cookiejar)", "hotkeyShort": ""}, {"order": 23, "id": "3734522624", "title": "MSCasaDesFlores - Weapons & Armors [ Enhanced ]", "category": "Clothing & Armor", "preview": "https://images.steamusercontent.com/ugc/17921377515469971847/D7AECA3FC6A03AD2F2C7A2B0DD02C56B79C99662/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3734522624", "summary": "Part 2 of 3 of the UE5 MSCasaDesFlores split: custom weapons (swords, axes, spears, daggers, bows, hammers, arrows, shields), Royal & Purple Blood tools, T2 Construction Hammer, medieval torches/lanterns, Lasso Of The Dead, Harley Quinn Bat, and outfits/armors (Gardiane, SlaverGuard, Dancer, Royal Queen, heel boots) unlocking levels 55-120.", "hotkey": "", "discord": "", "updated": "2026-09-24", "benches": [], "currencies": [], "deps": ["Companion parts by same author: Part 1 (Nails Station) and Part 3 (Decorations) optional"], "author": "La Sombra (MesSiinaa)", "hotkeyShort": ""}, {"order": 24, "id": "3802299666", "title": "Northern Timber - Enhanced 4.0.3", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/15211172663295445634/7F881E3E5138F4EC71D1CBF00C62520C46ED6ACC/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3802299666", "summary": "UE5/Enhanced version 4.0.3 of Northern Timber adding Nordic/timber-framed architectural building pieces, roofs, windows, doors, and structural variants.", "hotkey": "", "discord": "https://discord.gg/d2SY2HR", "updated": "2026-11-30", "benches": [], "currencies": [], "deps": [], "author": "shogakusha", "hotkeyShort": ""}, {"order": 25, "id": "3721019326", "title": "Desert Town - Enhanced", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/10990885913119920728/A7303A18AF34449D365A5836F0440AAB7230C7DF/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3721019326", "summary": "UE5/Enhanced port of Asghaard's Desert Town providing Middle Eastern / Stygian / desert-themed modular building pieces, roofs, arches, and town structures.", "hotkey": "", "discord": "https://discord.gg/BxdsX5y", "updated": "2026-09-15", "benches": [], "currencies": [], "deps": [], "author": "Asghaard", "hotkeyShort": ""}, {"order": 26, "id": "3728528172", "title": "[Enhanced] SH - Building Kit (1.3.2)", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/11479042370635746487/03496B273FC2DCCF51D8D6B175A3B6DA6A9FA45B/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3728528172", "summary": "UE5/Enhanced version 1.3.2 of Schattenhain (SH) Building Kit adding custom RP-oriented modular building pieces.", "hotkey": "", "discord": "https://discord.gg/vdPpvBU", "updated": "2026-11-12", "benches": [], "currencies": [], "deps": [], "author": "Tyrvalkin (Schattenhain RP)", "hotkeyShort": ""}, {"order": 27, "id": "3744894329", "title": "Sand and Stone - Enhanced 4.0.2", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/10551902217766603302/C61888421094A5FEA3108E57FB063A9A05B2A661/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3744894329", "summary": "UE5/Enhanced version 4.0.2 of Sand and Stone adding desert stone, sandstone, and rustic masonry building pieces.", "hotkey": "", "discord": "https://discord.gg/d2SY2HR", "updated": "2026-09-15", "benches": [], "currencies": [], "deps": [], "author": "shogakusha", "hotkeyShort": ""}, {"order": 28, "id": "3784636658", "title": "Lisa`s Building - Townfolk Age", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/13663889499607177981/DF811F95B728FE342592097FDF5128D09D81DD9F/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3784636658", "summary": "Medieval town and countryside village building pack featuring Village Plaster, Village Bricks, and Village Props/Decor (heavy timber framing, aged plaster, weathered bricks, overhangs, steeples, tavern/merchant pieces).", "hotkey": "", "discord": "https://discord.gg/NTjyh8MdaC", "updated": "2026-12-01", "benches": [], "currencies": [], "deps": [], "author": "Landwirt Tim", "hotkeyShort": ""}, {"order": 29, "id": "3753600965", "title": "Lisa´s Building - Interior Walls", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/15967744644218546751/636082AC094622164E82D1583E063B4A5A0BD0ED/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3753600965", "summary": "16 decorative interior wallpaper sets (Rustic, Royal, Other) that snap/place directly in front of existing structural walls without altering exterior blocks, plus matching door/window/half-wall/sloped variants and wooden beams.", "hotkey": "", "discord": "https://discord.gg/NTjyh8MdaC", "updated": "2026-11-22", "benches": [], "currencies": [], "deps": [], "author": "Landwirt Tim", "hotkeyShort": ""}, {"order": 30, "id": "3723984284", "title": "TDI_Building [Enhanced]", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/10875592872228744630/426BD248DDBC5FB711487D163B138D5F0B025B0A/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3723984284", "summary": "UE5/Enhanced building pieces and fortification expansions designed to extend vanilla Tier 2 and Tier 3 building sets.", "hotkey": "", "discord": "https://discord.gg/h45bTeqNRs", "updated": "2026-11-13", "benches": [], "currencies": [], "deps": [], "author": "TiktaalikDreaming", "hotkeyShort": ""}, {"order": 31, "id": "3720890695", "title": "Warfall Mod - Arena [Enhanced]", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/13960544293209522891/79220E70A588EC24ACCA16B0BD83FA21176B6BC8/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3720890695", "summary": "Gladiatorial arena mod with two distinct spaces: an admin-controlled PvE wave arena and a permanently flagged PvP free-for-all arena, with night lighting adjustments, respawn points, and vanilla sorcery disabled inside arena grounds.", "hotkey": "", "discord": "https://discord.gg/bEUhX8kbyG", "updated": "2026-11-12", "benches": [], "currencies": [], "deps": [], "author": "Warfall", "hotkeyShort": ""}, {"order": 32, "id": "3775395478", "title": "Desolate Lands Enhanced", "category": "Gameplay & World", "preview": "https://images.steamusercontent.com/ugc/12561029738391367955/DB2CC266E3B09048D3C7A7DB6DD972317CC58BC7/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3775395478", "summary": "Major Exiled Lands map overhaul/expansion adding new biomes, caves, camps, redesigned zones (west of Noob River, Sepermeru, Nekharan Wastes, Kaldheim, Telith's Island), custom bosses (Child of Set, Withered Scion), Serpentsworn thralls, and isolated off-map admin event areas.", "hotkey": "", "discord": "https://discord.gg/Yjw7xTbwSj", "updated": "2026-11-27", "benches": [], "currencies": [], "deps": ["Incompatible with other mods altering Exiled Lands geography; community reports lag with Xevyr's Lore & Loot Highlight"], "author": "Dargaroth", "hotkeyShort": ""}, {"order": 33, "id": "3730112715", "title": "(Enhanced) Shimas Compendium 1.1.97", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/10825221271932367706/DD3452755DFF338744AA965EFDDF45882A26AF14/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3730112715", "summary": "UE5/Enhanced version 1.1.97 of Shima's Compendium designed for Savage Wilds (and Exiled Lands with Distributed Schematics), adding custom crafting, knowledge books/schematics, arcane mechanics, and bosses.", "hotkey": "", "discord": "https://discord.gg/a96tu5MBDN", "updated": "2026-10-29", "benches": [], "currencies": [], "deps": ["Savage Wilds map or (Enhanced) Shima Distributed Schematics (3735047109) for Exiled Lands loot table drops"], "author": "Team WildCypher (Savage Wilds)", "hotkeyShort": ""}, {"order": 34, "id": "3735047109", "title": "(Enhanced) Shima Distributed Schematics 1.0.5", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/9932772878388623679/D2FFBC0F783985D696BE66CA1B235ED4A9EF19BD/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3735047109", "summary": "Automatically distributes Shima's Compendium schematics and knowledge books across Exiled Lands loot tables for servers/singleplayer not running the Savage Wilds map.", "hotkey": "", "discord": "https://discord.gg/a96tu5MBDN", "updated": "2026-09-15", "benches": [], "currencies": [], "deps": ["(Enhanced) Shimas Compendium (3730112715) - Required"], "author": "Team WildCypher (Savage Wilds)", "hotkeyShort": ""}, {"order": 35, "id": "3729154757", "title": "Beyond Decor: Rustic Edition [Enhanced]", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/11805854537701513026/E11D63231CB4788BA4FC38B3B7465C70E359D7E8/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3729154757", "summary": "UE5/Enhanced rustic-themed decor pack from the Beyond Mods suite featuring thousands of placeables with radial item variations, resizing, and color-wheel painting.", "hotkey": "", "discord": "https://discord.gg/qgXCDfFcTG", "updated": "2026-11-12", "benches": [], "currencies": [], "deps": ["Tot! Custom / Sudo API (where applicable for variation/scaling features)"], "author": "Cateyes (Beyond Mods)", "hotkeyShort": ""}, {"order": 36, "id": "3724203459", "title": "Pans Medieval Clutter ENHANCED", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/13030065276397320182/1240AA026B751E7372BE287619DCA815213894D6/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3724203459", "summary": "UE5/Enhanced port of Pan's Medieval Clutter providing extensive medieval environmental clutter and decorative assets (3.64 GB pak).", "hotkey": "", "discord": "https://discord.gg/QXQduWjVyE", "updated": "2026-12-05", "benches": [], "currencies": [], "deps": [], "author": "Pan", "hotkeyShort": ""}, {"order": 37, "id": "3720921036", "title": "Thrall Wars Decorations", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/16238595827731223732/6D283EBD73FAA8ADA8678CE7C73EC1D557506695/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3720921036", "summary": "Adds full Lemurian building pieces, Stygian build kit pieces, multi-tier round stairs (T1-T3, Insulated, Black Ice, Lemurian), Nordheimer well, Pythagoras-derived assets, faction banners, and Outpost Obelisk.", "hotkey": "", "discord": "https://discord.gg/Qe9kX2R", "updated": "2026-09-15", "benches": [], "currencies": [], "deps": ["Optional integration with Thrall Wars / Thrall Wars Dungeon / Thrall Wars Utilities"], "author": "Thrall Wars Team", "hotkeyShort": ""}, {"order": 38, "id": "3730517412", "title": "Beyond Stations [Enhanced]", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/10246997116616433776/7D0A3743134B53BA8C1C359C01947A1C6F5D8B94/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3730517412", "summary": "UE5/Enhanced port of Beyond Stations adding compact, merged, and aesthetically styled crafting stations to reduce base footprint while supporting Beyond variation menus.", "hotkey": "", "discord": "https://discord.gg/qgXCDfFcTG", "updated": "2026-11-12", "benches": [], "currencies": [], "deps": ["Tot! Custom / Sudo API (where applicable for variation/scaling features)"], "author": "Cateyes (Beyond Mods)", "hotkeyShort": ""}, {"order": 39, "id": "3737598607", "title": "DungeonMasterTools Eternal - Enhanced", "category": "Gameplay & World", "preview": "https://images.steamusercontent.com/ugc/16316538702810422007/285EE69BA7847B486164281411489AF9BE3FC3A0/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3737598607", "summary": "Game Master event & encounter toolkit used by staff to build custom dungeons, traps, and live server events.", "hotkey": "", "discord": "https://discord.gg/SWYQ8TtdxF", "updated": "2026-09-15", "benches": ["Custom DMT crafting/dungeon stations and incinerators [Unverified/Community Reported]"], "currencies": [], "deps": [], "author": "Unknown (SteamID 76561197996184425; continuation of Humperdoo's DungeonMasterTools)", "hotkeyShort": ""}, {"order": 40, "id": "3722829382", "title": "Thrall Wars Dungeon Mod", "category": "Thralls & Companions", "preview": "https://images.steamusercontent.com/ugc/16831054400272540511/51965FAFAD3471D8F7502C8B7F2F216F8BDFDB2A/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3722829382", "summary": "Massive dungeon and overhaul mod with custom bosses, capture mechanics, and gear Gem System and custom crafting/raw materials Integrated roleplay dice system (Shift+N) and item lookup (Shift+T) Benches: Custom Thrall Wars crafting stations [Unverified/Community Reported].", "hotkey": "Shift + T (Menu) / Shift + N (RP)", "discord": "https://discord.gg/asNNZsc", "updated": "2026-12-07", "benches": ["Custom Thrall Wars crafting stations [Unverified/Community Reported]"], "currencies": ["Crowns [Unverified/Community Reported]"], "deps": ["Often paired with Thrall Wars Utilities (3721224296)"], "author": "Thrall Wars Team (SteamID 76561198806444885)", "hotkeyShort": "Shift+T / N"}, {"order": 41, "id": "3721224296", "title": "Thrall Wars Utilities", "category": "Thralls & Companions", "preview": "https://images.steamusercontent.com/ugc/13020150480290598625/4A684AE3E3F422151D94CA5410ACC8AD1B93358B/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3721224296", "summary": "Admin kits, warp systems, and interactive merchant/social NPCs Zone creation (PvP/climbing blockers) and quest/script builders", "hotkey": "", "discord": "", "updated": "2026-11-22", "benches": [], "currencies": [], "deps": [], "author": "Thrall Wars Team (SteamID 76561198806444885)", "hotkeyShort": ""}, {"order": 42, "id": "3743644966", "title": "NOPeR's Lighted Power Stones (Wearable Torches)", "category": "UI & QoL", "preview": "https://images.steamusercontent.com/ugc/13975757021784166033/334C82167268A6D440D960F9FBC91E0ECAEAED5B/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3743644966", "summary": "Craftable power stones that make the player's Exile Bracelet gem glow like a wearable torch Works underwater and while wielding two-handed weapons or shields", "hotkey": "", "discord": "", "updated": "2026-09-28", "benches": [], "currencies": [], "deps": [], "author": "NOPeR (SteamID 76561197970732324)", "hotkeyShort": ""}, {"order": 43, "id": "3820294092", "title": "Float My Boat - Enhanced", "category": "Gameplay & World", "preview": "https://images.steamusercontent.com/ugc/15439284432723465623/EFA1D724118E1064AA81C8FB1DC7C72BC0B081FE/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3820294092", "summary": "Craftable sailing boats and rafts for traversing seas, rivers, and highland lakes Supports passengers (friends, followers, captives) and cargo", "hotkey": "", "discord": "", "updated": "2026-12-05", "benches": [], "currencies": [], "deps": [], "author": "ArliGames (SteamID 76561198095820987)", "hotkeyShort": ""}, {"order": 44, "id": "3846328166", "title": "Tojin Deadly Waters (experimental)", "category": "Gameplay & World", "preview": "https://images.steamusercontent.com/ugc/16813994433758836588/B1033C5F5796B5C10DF9CD5407A6B8F7DEA3DCAA/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3846328166", "summary": "Experimental survival/difficulty mod making rivers and water bodies hazardous Prevents players from using shallow water/rivers as a safe escape from land predators", "hotkey": "", "discord": "", "updated": "2026-12-02", "benches": [], "currencies": [], "deps": [], "author": "Tojin (SteamID 76561198008836989)", "hotkeyShort": ""}, {"order": 45, "id": "3724675918", "title": "LetMeCrawl", "category": "Character & Hair", "preview": "https://images.steamusercontent.com/ugc/11856685050580373654/E9FA15F348BFF95B944A326E0F013B8DA83C362D/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3724675918", "summary": "Adds crawling/sneaking state via items auto-learned under a Religion-tab feat Dynamically matches current movement speed without modifying core animation blueprints; cancelled by rolling, damage, or other animations", "hotkey": "", "discord": "https://discord.gg/YwsBuVH8bN", "updated": "2026-09-21", "benches": [], "currencies": [], "deps": [], "author": "SteamID 76561198051335375", "hotkeyShort": ""}, {"order": 46, "id": "3719513784", "title": "Simple Minimap (by Xevyr) v5.3.1", "category": "UI & QoL", "preview": "https://images.steamusercontent.com/ugc/14945166659794223955/C3F3A166F224DCBC8D139D07541F6C68868E88AD/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3719513784", "summary": "Standalone lightweight minimap showing POIs, zoom levels, adjustable opacity/border colors Custom user-placed markers (bypassing vanilla limits) with clan marker sharing", "hotkey": "F1 (Minimap) / Shift + Click (Marker)", "discord": "https://discord.gg/KgpWNN7js5", "updated": "2026-12-04", "benches": [], "currencies": [], "deps": [], "author": "Xevyr (SteamID 76561198373515276)", "hotkeyShort": "F1 / Shift+Click"}, {"order": 47, "id": "3719546290", "title": "Simple Modlist v5.1.1 (by Xevyr)", "category": "UI & QoL", "preview": "https://images.steamusercontent.com/ugc/15602452654298399537/4BCB12B6309391D7D21F6A2C70BBBF24B99B9102/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3719546290", "summary": "Displays active mods directly in the Escape menu with version numbers Supports scrolling for large modlists and copying the modlist as text", "hotkey": "", "discord": "https://discord.gg/KgpWNN7js5", "updated": "2026-09-15", "benches": [], "currencies": [], "deps": [], "author": "Xevyr (SteamID 76561198373515276)", "hotkeyShort": ""}, {"order": 48, "id": "3718614759", "title": "Inventory Compactor (by Xevyr) v5.1.1", "category": "UI & QoL", "preview": "https://images.steamusercontent.com/ugc/9609970927304556154/9AFD7CEE94B55E835D7BBC7BC78EE49C5BCADEAE/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3718614759", "summary": "Adds a 'Compact' button to player inventory and containers/benches (via radial menu) to remove empty spaces Includes precision stack-splitting functionality", "hotkey": "", "discord": "https://discord.gg/KgpWNN7js5", "updated": "2026-09-15", "benches": [], "currencies": [], "deps": [], "author": "Xevyr (SteamID 76561198373515276)", "hotkeyShort": ""}, {"order": 49, "id": "3718655125", "title": "Lore & Loot Highlight v1.1.1 (by Xevyr)", "category": "UI & QoL", "preview": "https://images.steamusercontent.com/ugc/11565106868776148643/B2587C3470AC7E254421BF4E4ED7A99825CAA8FB/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3718655125", "summary": "Adds glowing outlines and color-coded highlights to lore objects and world loot chests for easier visibility", "hotkey": "", "discord": "https://discord.gg/KgpWNN7js5", "updated": "2026-09-15", "benches": [], "currencies": [], "deps": [], "author": "Xevyr (SteamID 76561198373515276)", "hotkeyShort": ""}, {"order": 50, "id": "3718722496", "title": "Music Barrel v5.1.1 (by Xevyr)", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/16572881649089756411/16BAE15697247D9D5854161C678B9AC4FD34A563/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3718722496", "summary": "Placeable tavern jukebox playing ambient noises and background music tracks Benches: Placeable Music Barrel jukebox.", "hotkey": "", "discord": "https://discord.gg/KgpWNN7js5", "updated": "2026-09-15", "benches": ["Placeable Music Barrel jukebox"], "currencies": [], "deps": [], "author": "Xevyr (SteamID 76561198373515276)", "hotkeyShort": ""}, {"order": 51, "id": "3735258746", "title": "Chest Labels", "category": "UI & QoL", "preview": "https://images.steamusercontent.com/ugc/15499985013615416849/D32D574960A7E0EA5DCE3879FA961D7A1A21E682/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3735258746", "summary": "Allows players to label storage chests, cupboards, and containers for organization", "hotkey": "", "discord": "https://discord.gg/KgpWNN7js5", "updated": "2026-09-19", "benches": [], "currencies": [], "deps": [], "author": "Xevyr (SteamID 76561198373515276)", "hotkeyShort": ""}, {"order": 52, "id": "3718784915", "title": "Mute the Accountant (by Xevyr)", "category": "UI & QoL", "preview": "https://images.steamusercontent.com/ugc/11510226379307253065/F5570298868F2E37E0B64230E4ACAB0DD5695284/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3718784915", "summary": "Silences the loud/repetitive accountant NPC/audio line bug", "hotkey": "", "discord": "https://discord.gg/KgpWNN7js5", "updated": "2026-09-15", "benches": [], "currencies": [], "deps": [], "author": "Xevyr (SteamID 76561198373515276)", "hotkeyShort": ""}, {"order": 53, "id": "3723073788", "title": "Reliable Meteor Showers", "category": "Gameplay & World", "preview": "https://images.steamusercontent.com/ugc/12421298123025965905/6C801CD68D42551130CE7E8655458E4C9381E3EE/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3723073788", "summary": "Fixes Star Metal meteor shower RNG by triggering showers more reliably whenever 5 or fewer nodes remain on the map", "hotkey": "", "discord": "https://discord.gg/KgpWNN7js5", "updated": "2026-09-15", "benches": [], "currencies": [], "deps": [], "author": "Xevyr (SteamID 76561198373515276)", "hotkeyShort": ""}, {"order": 54, "id": "3725488551", "title": "Journey Debug (by Xevyr)", "category": "UI & QoL", "preview": "https://images.steamusercontent.com/ugc/10484418539018138968/04B323A21C30D4435EF75DA9B81D84864B2C9F1D/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3725488551", "summary": "Server utility that lets admins assist players if a Journey step becomes stuck on modded crafting stations.", "hotkey": "", "discord": "https://discord.gg/KgpWNN7js5", "updated": "2026-09-15", "benches": [], "currencies": [], "deps": [], "author": "Xevyr (SteamID 76561198373515276)", "hotkeyShort": ""}, {"order": 55, "id": "3798848663", "title": "You're So Dirty - Enhanced", "category": "Character & Hair", "preview": "https://images.steamusercontent.com/ugc/15076784445765089353/479A594003C8A7E6B6B5F9DA9B9DA47047116ABF/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3798848663", "summary": "Dynamic dirt and grime accumulation on player characters (and optionally followers) based on exploration/actions, with washing mechanics", "hotkey": "", "discord": "", "updated": "2026-09-26", "benches": [], "currencies": [], "deps": [], "author": "ArliGames (SteamID 76561198095820987)", "hotkeyShort": ""}, {"order": 56, "id": "3768740514", "title": "VeloXs – Sleep Tight", "category": "Gameplay & World", "preview": "https://images.steamusercontent.com/ugc/15918331373265352677/BAA6D66632C4A16EBEB5789C537FF02F2D296EC3/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3768740514", "summary": "Multiplayer-friendly sleeping system allowing players to use beds at night to cooperatively accelerate time until morning Benches: Vanilla/modded beds.", "hotkey": "", "discord": "https://discord.gg/sdDNBejgze", "updated": "2026-09-18", "benches": ["Vanilla/modded beds"], "currencies": [], "deps": [], "author": "VeloX (SteamID 76561198156561321)", "hotkeyShort": ""}, {"order": 57, "id": "3737918223", "title": "GetCloseEnhanced", "category": "Character & Hair", "preview": "https://images.steamusercontent.com/ugc/9845144737637863899/11B691CFC9FFE5AB9006B2558B11CE4587FF0467/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3737918223", "summary": "Halves player character collision capsule radius so players and thralls can stand, sit, or lie closer together Auto-activates on login; auto-disables while climbing (re-enables ~2s after), crouching, or mounting; modifies no vanilla assets", "hotkey": "", "discord": "", "updated": "2026-09-21", "benches": [], "currencies": [], "deps": [], "author": "WalkingSteph (SteamID 76561198025383916)", "hotkeyShort": ""}, {"order": 58, "id": "3802980359", "title": "No UI Pop Up For Decors Only (URE5)", "category": "UI & QoL", "preview": "https://images.steamusercontent.com/ugc/15397367151467329566/ED76CA15899616106918343FE7F01C8FFEAE0A06/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3802980359", "summary": "UE5 Enhanced port of 'No UI Pop Up For Decors Only' (legacy ID 3041082764). Hides/makes transparent the floating interaction UI pop-up when looking at placeable decorations. Does not affect crafting stations/benches or containers (strictly decors).", "hotkey": "", "discord": "", "updated": "2026-09-25", "benches": [], "currencies": [], "deps": [], "author": "Ozel", "hotkeyShort": ""}, {"order": 59, "id": "3723820003", "title": "Thrall_Peeper - Enhanced", "category": "Thralls & Companions", "preview": "https://images.steamusercontent.com/ugc/9371356200119451272/2A9B10B02864717DDD1EE58C08D09B2AE5A86735/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3723820003", "summary": "Automatically displays a thrall's nameplate when placing the crosshair/reticle over them, without needing to walk right up to them.", "hotkey": "", "discord": "", "updated": "2026-11-07", "benches": [], "currencies": [], "deps": [], "author": "Tater", "hotkeyShort": ""}, {"order": 60, "id": "3851457673", "title": "FollowersCanSwim v3.6", "category": "Thralls & Companions", "preview": "https://images.steamusercontent.com/ugc/15197614376553843854/DD442E8611979FFF897EF32CD8BE36BFBCE089C8/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3851457673", "summary": "Allows thralls and pet followers to swim and traverse deep water alongside the player instead of sinking, getting stuck, or lagging behind at shorelines.", "hotkey": "", "discord": "", "updated": "2026-12-06", "benches": [], "currencies": [], "deps": [], "author": "olmoli", "hotkeyShort": ""}, {"order": 61, "id": "3720737911", "title": "Extended Thrall Stats (Enhanced)", "category": "Thralls & Companions", "preview": "https://images.steamusercontent.com/ugc/17666939615325449763/365F0E46ED7B6B5F727795D7FD5934EC79719797/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3720737911", "summary": "Extends the Thrall and Pet stats UI panel to reveal hidden backend multipliers: Melee Damage Multiplier, Ranged Damage Multiplier, Damage % per Attribute Point, and Health per Vitality Point.", "hotkey": "", "discord": "", "updated": "2026-09-15", "benches": [], "currencies": [], "deps": [], "author": "76561197971925488", "hotkeyShort": ""}, {"order": 62, "id": "3758661389", "title": "Improved Thralls & QoL", "category": "Thralls & Companions", "preview": "https://images.steamusercontent.com/ugc/12269427062889924363/EC100B0ED35FCF449A0A974B2A35D5264F8F3182/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3758661389", "summary": "Global thrall & pet stat/attribute scaling modifiers (health, armor, damage per attribute point) and thrall fall-damage toggle. Remote follower behavior changes, auto-healing potion usage, and picking up followers into inventory. Storage & crafting QoL: container size/stack multipliers, fast deposit, chest sorting/organizing, slot locking, nearby container search, and pulling crafting/building/fuel materials into stations. Server admin tools: item/feat banning, door passcodes, elevator speed scaling, and building/placeable limiters.", "hotkey": "", "discord": "https://discord.gg/kqgJq9H2bW", "updated": "2026-11-14", "benches": [], "currencies": [], "deps": [], "author": "Szabii", "hotkeyShort": ""}, {"order": 63, "id": "3721151274", "title": "ExilesExtreme - v2.0.9", "category": "Gameplay & World", "preview": "https://images.steamusercontent.com/ugc/9539514076026404921/2249D700482C524B2FB6FF2DE0E1F8F7D6ABB683/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3721151274", "summary": "UE5 Enhanced port of ExilesExtreme (legacy ID 933782986). Large content expansion adding custom armors, weapons, placeables, decor, mounts/pets, and adult/RP customization features. Benches: Custom ExilesExtreme crafting stations and placeables.", "hotkey": "", "discord": "https://discord.gg/Q7UnY8T", "updated": "2026-11-12", "benches": ["Custom ExilesExtreme crafting stations and placeables"], "currencies": [], "deps": [], "author": "76561197993213308", "hotkeyShort": ""}, {"order": 64, "id": "3755091710", "title": "Less Building Placement Restrictions (Enhanced) - v1.0.6", "category": "Building & Decor", "preview": "https://images.steamusercontent.com/ugc/17713814851431760650/F5547E74BBADD1A65E9E3DB555DD46FABE9E365A/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3755091710", "summary": "Relaxes vanilla building placement restrictions: allows piece overlapping, building inside caves/dungeons/NPC camps, expanded snapping, and flexible follower placement.", "hotkey": "", "discord": "https://discord.gg/gbAjAgS", "updated": "2026-11-12", "benches": [], "currencies": [], "deps": ["ModControlPanel (optional/recommended for in-game admin configuration)"], "author": "Multigun (with Hades / EZee_AP)", "hotkeyShort": ""}, {"order": 65, "id": "3720330686", "title": "[Enhanced] EAA - NPC Boost v1.1.4", "category": "Thralls & Companions", "preview": "https://images.steamusercontent.com/ugc/9551601758487515481/0C8DAE6CFE3DDB3AF8025E8CB4D1E540A59DD8A7/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3720330686", "summary": "Server NPC & thrall balancing plugin used by staff to fine-tune custom encounters and companion stats.", "hotkey": "", "discord": "", "updated": "2026-10-06", "benches": [], "currencies": [], "deps": ["None required (standalone-capable companion to EAA)"], "author": "76561198175623130", "hotkeyShort": ""}, {"order": 66, "id": "3751615693", "title": "Kerozards Paragon Leveling (Enhanced) - v1.0.6", "category": "Gameplay & World", "preview": "https://images.steamusercontent.com/ugc/12891377916943357264/81CEA43A565E6CBC16A3C7DB56C4177D2AE648AE/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3751615693", "summary": "Extends max player level cap to 300. Customizable attribute and knowledge (feat) point distribution curves. Adds Paragon buffs and progression menu.", "hotkey": "", "discord": "https://discord.gg/gbAjAgS", "updated": "2026-09-18", "benches": [], "currencies": [], "deps": [], "author": "Multigun (maintainer)", "hotkeyShort": ""}, {"order": 67, "id": "3721926604", "title": "Highmane's Arsenal: Enhanced", "category": "Clothing & Armor", "preview": "https://images.steamusercontent.com/ugc/16512592050115279517/69BAA165C790C1D1ACDD21E1AE11A17AC03F2933/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3721926604", "summary": "Adds thousands of custom weapons, movesets, armors, fittings, chaos modkits, and gems. Tiered rarity progression using cores combined with base-game survival materials. Streamlined universal workbenches compatible with other custom workbench mods. Benches: Universal streamlined crafting benches (custom blacksmith & crafting stations).", "hotkey": "", "discord": "https://discord.gg/TY654uQBQy", "updated": "2026-10-29", "benches": ["Universal streamlined crafting benches (custom blacksmith & crafting stations)"], "currencies": ["Tiered upgrade cores: Epic, Legendary, Relic, and Ascendant Cores"], "deps": [], "author": "Highmane", "hotkeyShort": ""}, {"order": 68, "id": "3722525736", "title": "Caverns of Set: Enhanced - Version 2.6", "category": "Gameplay & World", "preview": "https://images.steamusercontent.com/ugc/14865894893518397974/8B791C2DD459850A64C05ED7B2C106D43066B04B/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3722525736", "summary": "Adds Caverns of Set dungeon and Akhlut Outpost desert town (usable as server marketplace) on Exiled Lands. Hidden feats, custom monsters/NPCs, Grey Ancients weapons, Set's Divine Pacification knockout tool, Set's Healing Tincture, and Grey One's Armor. Benches: Altar of Tranquility (small thrall taming station), Blessed Forge of Set (compact placeable volcanic forge), Smelting Furnace of Set.", "hotkey": "", "discord": "https://discord.gg/cMjUZM6pSx", "updated": "2026-09-16", "benches": ["Altar of Tranquility (small thrall taming station)", "Blessed Forge of Set (compact placeable volcanic forge)", "Smelting Furnace of Set"], "currencies": ["Sacred Eldarium (custom blend)", "Eldarium Crystal nodes", "Gold & Star Metal nodes"], "deps": [], "author": "PNutt", "hotkeyShort": ""}, {"order": 69, "id": "3723538551", "title": "Night Terrors", "category": "Gameplay & World", "preview": "https://images.steamusercontent.com/ugc/11230107587655715350/636221833481F03178B9AD2D5ECD651A5D8AAF39/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3723538551", "summary": "Adds nighttime ambush encounters ('Night Terrors') with configurable despawn timers and per-player opt-out. Benches: Temple craftables for toggling ambush mechanics.", "hotkey": "", "discord": "https://discord.gg/xj8Y6NmHUT", "updated": "2026-11-23", "benches": ["Temple craftables for toggling ambush mechanics"], "currencies": [], "deps": [], "author": "DeviouSaint / deviousMirth", "hotkeyShort": ""}, {"order": 70, "id": "3731681816", "title": "Devious Desires Enhanced", "category": "Gameplay & World", "preview": "https://images.steamusercontent.com/ugc/14271979948244370318/91179183E4551FDDC7B69B4F592F15283009DC04/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3731681816", "summary": "UE5 Enhanced port of Devious Desires (legacy ID 2300463941). Roleplay animation, posing, Puppeteer scene control, and character disguise/interaction framework.", "hotkey": "Shift + H", "discord": "https://discord.gg/HMEfJFfJwf", "updated": "2026-09-15", "benches": [], "currencies": [], "deps": [], "author": "76561198043978309", "hotkeyShort": "Shift+H"}, {"order": 71, "id": "3832070939", "title": "Ascendance", "category": "Gameplay & World", "preview": "https://images.steamusercontent.com/ugc/18413718594804677757/EF6F5E62E6D8C155FAC5D7387A6978E572F0557C/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3832070939", "summary": "In-game RPG framework for server admins to build custom races, classes, tier progression trees, and combat/defense/utility perk libraries. Adds player 'downs' state (timers & pick-up mechanics instead of instant death), custom flight animations, gear stat rolls, and a Z-key UI ring.", "hotkey": "Z", "discord": "https://discord.gg/QNxP5aRAQQ", "updated": "2026-12-05", "benches": [], "currencies": [], "deps": [], "author": "Abaddon & AllyKat", "hotkeyShort": "Z"}, {"order": 72, "id": "3829189904", "title": "ExiledAdmin", "category": "UI & QoL", "preview": "https://images.steamusercontent.com/ugc/14558232192792459884/7AB0FAA54A853847D6397C3D3AED24264D1CCE80/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3829189904", "summary": "Server chat & administration suite providing enhanced RP speech bubbles, detached chat tabs, and moderation tools.", "hotkey": "", "discord": "https://discord.gg/ECjVzvgwg4", "updated": "2026-12-07", "benches": ["Placeable admin utility tools"], "currencies": [], "deps": [], "author": "76561199431462953", "hotkeyShort": ""}, {"order": 73, "id": "3721090132", "title": "Tot ! Enhanced Sudo 1.3.89", "category": "UI & QoL", "preview": "https://images.steamusercontent.com/ugc/11586546675970747134/A4BAA8304825713A40BC71BF7039C1855EDF9FEC/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3721090132", "summary": "Core permission and security framework required by the Tot! suite (Tot! Custom & Tot! Immersive HUD).", "hotkey": "Shift + Alt + U (Client Settings)", "discord": "https://discord.gg/fTaxD9SNS9", "updated": "2026-11-26", "benches": [], "currencies": [], "deps": ["Required by Tot ! Enhanced Admin (74), Tot ! Enhanced Hud (75), and Tot ! Enhanced Custom (76)"], "author": "Totchinuko", "hotkeyShort": "Shift+Alt+U"}, {"order": 74, "id": "3729640272", "title": "Tot ! Enhanced Admin 0.9.44 alpha", "category": "UI & QoL", "preview": "https://images.steamusercontent.com/ugc/13282622252847844808/AA4290ABF056125561AEAD2F8EC0D8674EB63A07/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3729640272", "summary": "Game Master world-building & warp management suite powering custom server warps and event spaces.", "hotkey": "", "discord": "https://discord.gg/fTaxD9SNS9", "updated": "2026-11-26", "benches": [], "currencies": [], "deps": ["Tot ! Enhanced Sudo (3721090132, must load higher in modlist)"], "author": "Totchinuko", "hotkeyShort": ""}, {"order": 75, "id": "3824791671", "title": "Tot ! Enhanced Hud 2.2.5", "category": "UI & QoL", "preview": "https://images.steamusercontent.com/ugc/13021195890320985975/342FEB7EC3F127DD486B95408EF9121C3B9042DB/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3824791671", "summary": "Customizable immersive HUD overhaul for Conan Exiles with per-client layout and visibility settings.", "hotkey": "Shift + Alt + U (Client Settings)", "discord": "https://discord.gg/fTaxD9SNS9", "updated": "2026-10-27", "benches": [], "currencies": [], "deps": ["Tot ! Enhanced Sudo (3721090132)"], "author": "Totchinuko", "hotkeyShort": "Shift+Alt+U"}, {"order": 76, "id": "3721096154", "title": "Tot ! Enhanced Custom 1.10.73", "category": "Character & Hair", "preview": "https://images.steamusercontent.com/ugc/18001032977763645160/A55DBF8EFF4E05B5CE5C7F02A2BDA4D75EB437C7/", "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3721096154", "summary": "Deep character appearance, body, armor/transmog, pose, and profile customization system. Supports saving/sharing presets, body profiles, armor sets, and pose profiles.", "hotkey": "Shift + B", "discord": "https://discord.gg/fTaxD9SNS9", "updated": "2026-11-26", "benches": [], "currencies": [], "deps": ["Tot ! Enhanced Sudo (3721090132)"], "author": "Totchinuko", "hotkeyShort": "Shift+B"}];
+const CATEGORIES = ["All", "Character & Hair", "Clothing & Armor", "Building & Decor", "Thralls & Companions", "Gameplay & World", "UI & QoL"];
+let activeCat = "All";
+let onlyHotkey = false;
+let query = "";
+let nextRestartMs = null;
+let lastFilteredOrders = MODS.map(m => m.order);
+let currentModalOrder = null;
+
+function esc(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function copyText(txt) {
+  navigator.clipboard.writeText(txt).then(() => {
+    const t = document.getElementById("toast");
+    t.textContent = "Copied: " + txt;
+    t.classList.add("show");
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => t.classList.remove("show"), 1800);
+  });
+}
+
+function modFallbackImg(img, order, title) {
+  img.onerror = null;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#1b1613"/>
+        <stop offset="100%" stop-color="#0d0b0a"/>
+      </linearGradient>
+    </defs>
+    <rect width="640" height="360" fill="url(#g)"/>
+    <rect x="14" y="14" width="612" height="332" fill="none" stroke="#8a6838" stroke-width="2"/>
+    <polygon points="320,56 346,104 320,152 294,104" fill="none" stroke="#c59b5f" stroke-width="2.5"/>
+    <circle cx="320" cy="104" r="32" fill="none" stroke="#d4af37" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="320" y="210" text-anchor="middle" fill="#d4af37" font-family="Georgia,serif" font-size="22" font-weight="bold">MOD #${String(order).padStart(2,'0')}</text>
+    <text x="320" y="246" text-anchor="middle" fill="#a89984" font-family="sans-serif" font-size="15">${String(title).replace(/[<>&"']/g,'').slice(0,46)}</text>
+  </svg>`;
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+function getFallbackNextRestartMs() {
+  const now = new Date();
+  let t = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 10, 0, 0);
+  if (t <= now.getTime()) t += 86400000;
+  return t;
+}
+
+function updateRestartClock() {
+  const targetMs = nextRestartMs || getFallbackNextRestartMs();
+  const dt = new Date(targetMs);
+  const localStr = dt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  const diffMin = Math.max(0, Math.floor((targetMs - Date.now()) / 60000));
+  const h = Math.floor(diffMin / 60);
+  const m = diffMin % 60;
+  const cd = `in ${h}h ${String(m).padStart(2, "0")}m`;
+  const rl = document.getElementById("restartLocal");
+  const rc = document.getElementById("restartCountdown");
+  if (rl) rl.textContent = localStr;
+  if (rc) rc.textContent = cd;
+  if (diffMin === 0 && !nextRestartMs) nextRestartMs = null;
+}
+
+function renderStatus(d) {
+  document.getElementById("srvTitle").textContent = d.ServerName || "Crom's Next Adventure";
+  document.getElementById("srvSub").textContent = `Conan Exiles Enhanced (UE 5.8.2) • ${d.MapName || "Exiled Lands"} • ${d.Region || "North America"}`;
+
+  const sb = document.getElementById("statusBadge");
+  sb.textContent = `Status: ${d.MaintenanceActive ? "Maintenance" : (d.Status || "Online")}`;
+  sb.className = "badge " + (d.Running && !d.MaintenanceActive ? "badge-ok" : "badge-warn");
+
+  nextRestartMs = d.NextRestartUnix ? (d.NextRestartUnix * 1000) : null;
+  updateRestartClock();
+
+  const modsCount = Array.isArray(d.ActiveMods) ? d.ActiveMods.length : 76;
+  const badMods = Array.isArray(d.ActiveMods) ? d.ActiveMods.filter(m => m.Status && m.Status !== "Up to Date").length : 0;
+  document.getElementById("modsSizeBadge").textContent = `${modsCount} Mods • ${d.ModsTotalSize || "34.6 GB"}${badMods ? ` (${badMods} updating)` : ""}`;
+
+  document.getElementById("directIp").textContent = d.DirectConnect || "98.165.20.97:7009";
+  document.getElementById("gameMode").textContent = d.GameMode || "PvE";
+  document.getElementById("pwStatus").textContent = d.PasswordProtected ? "Protected" : "Open";
+
+  const r = d.ServerRules || {};
+  const rulePairs = [
+    ["XP Rate", (r.XpRate || "2.00") + "x"],
+    ["Harvest", (r.HarvestRate || "2.00") + "x"],
+    ["Crafting", (r.CraftingRate || "0.75") + "x"],
+    ["Thrall Rate", (r.ThrallRate || "1.00") + "x"],
+    ["Death Rule", r.DeathRule || "Keep Inventory"],
+    ["Max Clan", r.ClanMaxSize || "6"],
+    ["Building Dmg", r.BuildingDamage || "Disabled"],
+    ["Purge", r.PurgeEnabled || "Enabled"],
+  ];
+  document.getElementById("rulesGrid").innerHTML = rulePairs.map(([k, v]) => `
+    <div class="kv-box">
+      <div class="kv-label">${esc(k)}</div>
+      <div class="kv-val">${esc(v)}</div>
+    </div>
+  `).join("");
+}
+
+function renderPills() {
+  const box = document.getElementById("catPills");
+  const hkCount = MODS.filter(m => m.hotkeyShort).length;
+  box.innerHTML = CATEGORIES.map(cat => {
+    const count = cat === "All" ? MODS.length : MODS.filter(m => m.category === cat).length;
+    return `<button class="pill ${cat === activeCat ? 'active' : ''}" data-cat="${cat}">${cat} (${count})</button>`;
+  }).join("") + `<button class="pill ${onlyHotkey ? 'active' : ''}" id="hotkeyFilterPill">Has Hotkey (${hkCount})</button>`;
+  box.querySelectorAll(".pill[data-cat]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeCat = btn.dataset.cat;
+      renderPills();
+      renderGrid();
+    });
+  });
+  document.getElementById("hotkeyFilterPill").addEventListener("click", () => {
+    onlyHotkey = !onlyHotkey;
+    renderPills();
+    renderGrid();
+  });
+}
+
+const CAT_CLASS = {
+  "Character & Hair": "cat-char",
+  "Clothing & Armor": "cat-cloth",
+  "Building & Decor": "cat-build",
+  "Thralls & Companions": "cat-thrall",
+  "Gameplay & World": "cat-world",
+  "UI & QoL": "cat-ui"
+};
+
+function renderGrid() {
+  const q = query.trim().toLowerCase();
+  const filtered = MODS.filter(m => {
+    const matchCat = activeCat === "All" || m.category === activeCat;
+    const matchHk = !onlyHotkey || Boolean(m.hotkeyShort);
+    const matchQ = !q || m.title.toLowerCase().includes(q) || m.summary.toLowerCase().includes(q) || m.category.toLowerCase().includes(q) || String(m.order) === q;
+    return matchCat && matchHk && matchQ;
+  });
+  document.getElementById("visibleCount").textContent = `Showing ${filtered.length} of ${MODS.length}`;
+  const grid = document.getElementById("modGrid");
+  lastFilteredOrders = filtered.map(m => m.order);
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state engraved-panel">No mods matched your filter. Try clearing the search box.</div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(m => {
+    const ord = String(m.order).padStart(2, "0");
+    const discBtn = m.discord
+      ? `<a class="mini-btn" href="${esc(m.discord)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Discord</a>`
+      : `<span class="mini-btn disabled" title="No Discord listed for this mod">No Discord</span>`;
+    return `<article class="mod-card engraved-panel" onclick="openModal(${m.order})">
+      <div class="card-head">
+        <h3 class="mod-title" title="${esc(m.title)}">${esc(m.title)}</h3>
+      </div>
+      <div class="thumb-link" title="Click for mod details">
+        <img src="${esc(m.preview)}" alt="${esc(m.title)}" loading="lazy" onerror="modFallbackImg(this, ${m.order}, ${JSON.stringify(m.title)})">
+      </div>
+      <div class="card-body">
+        <div class="tile-meta-row">
+          <span class="hotkey-pill ${m.hotkeyShort ? '' : 'none'}" title="${m.hotkey ? 'Player Hotkey: ' + esc(m.hotkey) : 'Player Hotkey: NONE'}">Hotkey: ${m.hotkeyShort ? esc(m.hotkeyShort) : 'NONE'}</span>
+          <span class="cat-tag ${CAT_CLASS[m.category] || ''}" title="${esc(m.category)}">${esc(m.category)}</span>
+        </div>
+        <div class="card-foot">
+          <button type="button" class="mini-btn" onclick="event.stopPropagation();openModal(${m.order})">Details</button>
+          <a class="mini-btn" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Workshop</a>
+          ${discBtn}
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+}
+
+function openModal(order) {
+  const m = MODS.find(x => x.order === order);
+  if (!m) return;
+  currentModalOrder = order;
+  const idx = lastFilteredOrders.indexOf(order);
+  const prevOrder = idx > 0 ? lastFilteredOrders[idx - 1] : null;
+  const nextOrder = idx >= 0 && idx < lastFilteredOrders.length - 1 ? lastFilteredOrders[idx + 1] : null;
+  const ord = String(m.order).padStart(2, "0");
+  const disc = m.discord
+    ? `<a class="nav-link-btn" href="${esc(m.discord)}" target="_blank" rel="noopener noreferrer">Mod's Discord ↗</a>`
+    : "";
+  document.getElementById("detailModalBody").innerHTML = `
+    <button type="button" class="modal-close" onclick="closeModal()" aria-label="Close">×</button>
+    <div class="modal-meta">
+      <span class="order-num">#${ord}</span>
+      <span class="badge">${esc(m.category)}</span>
+      <span class="badge">Updated: ${esc(m.updated)}</span>
+      <span class="hotkey-pill ${m.hotkey ? '' : 'none'}">Player Hotkey: ${m.hotkey ? esc(m.hotkey) : 'NONE'}</span>
+    </div>
+    <h2 style="margin:0;font-family:var(--font-display);color:var(--gold);font-size:1.22rem;padding-right:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${esc(m.title)}">${esc(m.title)}</h2>
+    <div class="modal-body-grid">
+      <div>
+        <img class="modal-img" src="${esc(m.preview)}" alt="${esc(m.title)}" onerror="modFallbackImg(this, ${m.order}, ${JSON.stringify(m.title)})">
+      </div>
+      <div>
+        <p style="margin:0 0 12px;font-size:0.9rem;line-height:1.55">${esc(m.summary)}</p>
+        <ul class="modal-list">
+          <li><strong>Author:</strong> ${esc(m.author || "Workshop Creator")}</li>
+          <li><strong>Workshop ID:</strong> <code class="mono">${esc(m.id)}</code></li>
+          <li><strong>Crafting Benches:</strong> ${m.benches && m.benches.length ? esc(m.benches.join(", ")) : "None / Integrated"}</li>
+          <li><strong>Currencies:</strong> ${m.currencies && m.currencies.length ? esc(m.currencies.join(", ")) : "None"}</li>
+          <li><strong>Dependencies:</strong> ${m.deps && m.deps.length ? esc(m.deps.join(", ")) : "Conan Exiles Enhanced (UE5)"}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <a class="nav-link-btn" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">Steam Workshop ↗</a>
+        ${disc}
+      </div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="nav-link-btn" ${prevOrder ? `onclick="openModal(${prevOrder})"` : 'disabled style="opacity:0.35;cursor:default"'}>← Prev</button>
+        <button type="button" class="nav-link-btn" ${nextOrder ? `onclick="openModal(${nextOrder})"` : 'disabled style="opacity:0.35;cursor:default"'}>Next →</button>
+      </div>
+    </div>
+  `;
+  document.getElementById("detailModal").classList.add("open");
+}
+
+function closeModal() {
+  currentModalOrder = null;
+  document.getElementById("detailModal").classList.remove("open");
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
+  if (currentModalOrder === null) return;
+  const idx = lastFilteredOrders.indexOf(currentModalOrder);
+  if (e.key === "ArrowLeft" && idx > 0) openModal(lastFilteredOrders[idx - 1]);
+  if (e.key === "ArrowRight" && idx >= 0 && idx < lastFilteredOrders.length - 1) openModal(lastFilteredOrders[idx + 1]);
+});
+window.addEventListener("scroll", () => {
+  document.getElementById("backTopBtn").classList.toggle("show", window.scrollY > 320);
+});
+
+async function fetchLive() {
+  try {
+    const res = await fetch(API_URL, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    renderStatus(data);
+  } catch (err) {
+    function setViewMode(mode) {
+  const isList = mode === "list";
+  document.getElementById("modGrid").classList.toggle("list-view", isList);
+  document.getElementById("viewTilesBtn").classList.toggle("active", !isList);
+  document.getElementById("viewListBtn").classList.toggle("active", isList);
+  try { localStorage.setItem("portalViewMode", isList ? "list" : "tiles"); } catch (e) {}
+}
+
+try {
+  const savedMode = localStorage.getItem("portalViewMode");
+  if (savedMode === "list") setViewMode("list");
+} catch (e) {}
+
+renderStatus(FALLBACK);
+  }
+}
+
+document.getElementById("refreshBtn").addEventListener("click", fetchLive);
+document.getElementById("searchInput").addEventListener("input", e => {
+  query = e.target.value;
+  renderGrid();
+});
+
+function setViewMode(mode) {
+  const isList = mode === "list";
+  document.getElementById("modGrid").classList.toggle("list-view", isList);
+  document.getElementById("viewTilesBtn").classList.toggle("active", !isList);
+  document.getElementById("viewListBtn").classList.toggle("active", isList);
+  try { localStorage.setItem("portalViewMode", isList ? "list" : "tiles"); } catch (e) {}
+}
+
+try {
+  const savedMode = localStorage.getItem("portalViewMode");
+  if (savedMode === "list") setViewMode("list");
+} catch (e) {}
+
+renderStatus(FALLBACK);
+renderPills();
+renderGrid();
+fetchLive();
+setInterval(fetchLive, 15000);
+setInterval(updateRestartClock, 1000);
+</script>
 </body>
 </html>
