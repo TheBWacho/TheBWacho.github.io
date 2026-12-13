@@ -1,0 +1,2997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE EXILED CONQUEROR</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <style>
+        :root {
+            --bg-desert: #14100d;
+            --bg-panel: #1e1813;
+            --bg-panel-elevated: #271f18;
+            --border-iron: #46382b;
+            --border-gold: #9a7438;
+            --text-parchment: #e7dcc8;
+            --text-muted: #9e8d76;
+            --accent-gold: #d4a348;
+            --accent-gold-hover: #eab95c;
+            --accent-blood: #a62626;
+            --accent-blood-bright: #d93838;
+            --accent-sorcery: #3da88e;
+            --accent-stygian: #7c52a5;
+            --shadow-deep: 0 10px 28px rgba(0, 0, 0, 0.72);
+            --stage-glow: rgba(212, 163, 72, 0.08);
+        }
+
+        body.stage-2-theme {
+            --bg-desert: #140c0b;
+            --bg-panel: #1f1210;
+            --bg-panel-elevated: #2a1815;
+            --border-iron: #572c24;
+            --border-gold: #c25934;
+            --accent-gold: #e87a3e;
+            --accent-gold-hover: #ff9457;
+            --stage-glow: rgba(232, 122, 62, 0.12);
+        }
+
+        body.stage-3-theme {
+            --bg-desert: #0b0c14;
+            --bg-panel: #131524;
+            --bg-panel-elevated: #1b1e33;
+            --border-iron: #353b5e;
+            --border-gold: #8c6ec9;
+            --accent-gold: #b494f2;
+            --accent-gold-hover: #cbb2ff;
+            --stage-glow: rgba(180, 148, 242, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-desert);
+            background-image:
+                radial-gradient(circle at 50% 0%, var(--stage-glow), transparent 65%),
+                repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.012) 0px, rgba(255, 255, 255, 0.012) 2px, transparent 2px, transparent 8px);
+            color: var(--text-parchment);
+            font-family: 'Crimson Pro', Georgia, serif;
+            font-size: 16px;
+            line-height: 1.38;
+            min-height: 100vh;
+            padding: 12px 16px 24px;
+            transition: background-color 0.8s ease;
+        }
+
+        .container {
+            max-width: 1480px;
+            margin: 0 auto;
+        }
+
+        header {
+            border-bottom: 2px solid var(--border-iron);
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .title-block h1 {
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+            letter-spacing: 0.08em;
+            color: var(--accent-gold);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+            text-transform: uppercase;
+            line-height: 1.1;
+        }
+
+        .title-block .subtitle {
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 0.92rem;
+            margin-top: 2px;
+        }
+
+        .stage-badge {
+            background: var(--bg-panel-elevated);
+            border: 1px solid var(--border-gold);
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            color: var(--accent-gold);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+        }
+
+        .chronicle-box {
+            background: #0e0b09;
+            border: 1px solid var(--border-iron);
+            border-left: 4px solid var(--accent-gold);
+            border-radius: 6px;
+            padding: 7px 12px;
+            margin-bottom: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .chronicle-line {
+            padding: 1px 0;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chronicle-line.latest {
+            color: var(--text-parchment);
+            font-weight: 600;
+        }
+
+        .chronicle-line::before {
+            content: "» ";
+            color: var(--accent-gold);
+        }
+
+        .chronicle-wrapper {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .chronicle-wrapper .chronicle-box {
+            margin-bottom: 0;
+        }
+
+        #purge-banner {
+            position: absolute;
+            inset: 0;
+            z-index: 30;
+            background: linear-gradient(90deg, rgba(59, 13, 13, 0.97), rgba(94, 20, 20, 0.97), rgba(59, 13, 13, 0.97));
+            border: 2px solid var(--accent-blood-bright);
+            border-radius: 6px;
+            padding: 8px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.9), 0 0 24px rgba(217, 56, 56, 0.45);
+            animation: pulse-danger 1.6s infinite alternate, purge-pop-in 0.22s ease-out;
+            backdrop-filter: blur(4px);
+        }
+
+        @media (max-width: 768px) {
+            #purge-banner {
+                position: relative;
+                inset: auto;
+                margin-top: 8px;
+            }
+        }
+
+        @keyframes purge-pop-in {
+            from { opacity: 0; transform: translateY(-6px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes pulse-danger {
+            from { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 12px rgba(217, 56, 56, 0.3); }
+            to { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.95), 0 0 28px rgba(217, 56, 56, 0.65); }
+        }
+
+        .purge-title {
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            color: #ffd6d6;
+            font-size: 0.98rem;
+            letter-spacing: 0.05em;
+        }
+
+        .purge-timer-bar {
+            width: 100%;
+            height: 5px;
+            background: #1a0505;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .purge-timer-fill {
+            height: 100%;
+            background: var(--accent-blood-bright);
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+
+        .hero-panel {
+            background: linear-gradient(180deg, var(--bg-panel-elevated) 0%, var(--bg-panel) 100%);
+            border: 1px solid var(--border-gold);
+            border-radius: 8px;
+            padding: 12px 18px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            box-shadow: var(--shadow-deep);
+        }
+
+        .thrall-counter-wrap {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .thrall-counter-label {
+            font-family: 'Cinzel', serif;
+            font-size: 0.82rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--text-muted);
+        }
+
+        .thrall-counter-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(1.7rem, 3.2vw, 2.45rem);
+            font-weight: 700;
+            color: var(--text-parchment);
+            line-height: 1.05;
+            margin-top: 2px;
+        }
+
+        .thrall-rate-sub {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-gold);
+            margin-top: 3px;
+        }
+
+        .wheel-action-cluster {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            flex: 0 1 330px;
+            min-width: 250px;
+            max-width: 100%;
+            gap: 6px;
+        }
+
+        @media (max-width: 680px) {
+            .wheel-action-cluster {
+                flex: 1 1 100%;
+            }
+        }
+
+        .wheel-visual-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border-iron);
+            padding: 7px 10px;
+            border-radius: 6px;
+            width: 100%;
+            min-height: 58px;
+        }
+
+        #t4-timer-badge {
+            position: absolute;
+            inset: 0;
+            z-index: 15;
+            background: linear-gradient(90deg, rgba(64, 44, 12, 0.97), rgba(112, 78, 22, 0.97), rgba(64, 44, 12, 0.97));
+            border: 1.5px solid var(--accent-gold-hover);
+            border-radius: 6px;
+            padding: 6px 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85), 0 0 18px rgba(212, 163, 72, 0.45);
+            animation: t4-pop-in 0.2s ease-out, t4-glow 1.4s infinite alternate;
+            backdrop-filter: blur(3px);
+        }
+
+        @keyframes t4-pop-in {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes t4-glow {
+            from { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.85), 0 0 10px rgba(212, 163, 72, 0.3); }
+            to { box-shadow: 0 6px 22px rgba(0, 0, 0, 0.92), 0 0 22px rgba(234, 185, 92, 0.65); }
+        }
+
+        .t4-banner-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            color: #fff2cf;
+            letter-spacing: 0.04em;
+        }
+
+        .t4-timer-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(20, 14, 7, 0.85);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .t4-timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-gold), #ffe099);
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+
+        #wheel-svg {
+            width: 36px;
+            height: 36px;
+            color: var(--accent-gold);
+            flex-shrink: 0;
+            will-change: transform;
+        }
+
+        .btn-primary-forged {
+            background: linear-gradient(180deg, #b8832c 0%, #875a16 100%);
+            border: 1px solid #e5b864;
+            color: #140e07;
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            font-size: 0.96rem;
+            letter-spacing: 0.06em;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 3px 12px rgba(212, 163, 72, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            transition: transform 0.06s ease, filter 0.15s ease;
+            user-select: none;
+            width: 100%;
+            text-align: center;
+        }
+
+        .btn-primary-forged:hover:not(:disabled) {
+            filter: brightness(1.12);
+        }
+
+        .btn-primary-forged:active:not(:disabled) {
+            transform: translateY(2px) scale(0.985);
+        }
+
+        .btn-primary-forged:disabled {
+            background: #2c241d;
+            border-color: #45382c;
+            color: #6b5d4d;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            align-items: start;
+        }
+
+        .game-grid.single-col {
+            grid-template-columns: minmax(0, 680px);
+            justify-content: center;
+        }
+
+        @media (min-width: 721px) and (max-width: 1080px) {
+            .game-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .game-grid.single-col {
+                grid-template-columns: minmax(0, 680px);
+            }
+            #col-edicts {
+                order: 2;
+            }
+            #col-command {
+                order: 3;
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .game-grid,
+            .game-grid.single-col {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .game-column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .module-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-iron);
+            border-radius: 8px;
+            padding: 12px 14px;
+            box-shadow: var(--shadow-deep);
+            transition: border-color 0.25s ease;
+            min-width: 0;
+        }
+
+        .module-card:hover {
+            border-color: #634f3d;
+        }
+
+        .module-header {
+            font-family: 'Cinzel', serif;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            border-bottom: 1px solid var(--border-iron);
+            padding-bottom: 6px;
+            margin-bottom: 9px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            cursor: help;
+            outline: none;
+        }
+
+        .module-header-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-help-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            border: 1px solid var(--border-gold);
+            color: var(--accent-gold);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.65rem;
+            font-weight: 700;
+            opacity: 0.72;
+            transition: opacity 0.2s ease, background 0.2s ease;
+        }
+
+        .module-header:hover .header-help-badge,
+        .module-header:focus .header-help-badge,
+        .module-header:active .header-help-badge {
+            opacity: 1;
+            background: rgba(212, 163, 72, 0.16);
+        }
+
+        .module-header[data-tooltip]::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% + 5px);
+            background: #0d0a08;
+            color: var(--text-parchment);
+            border: 1px solid var(--border-gold);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-family: 'Crimson Pro', Georgia, serif;
+            font-size: 0.86rem;
+            font-weight: 400;
+            line-height: 1.35;
+            letter-spacing: normal;
+            text-transform: none;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.92);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-4px);
+            transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+            z-index: 40;
+            pointer-events: none;
+        }
+
+        .module-header[data-tooltip]:hover::after,
+        .module-header[data-tooltip]:focus::after,
+        .module-header[data-tooltip]:active::after {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 3px 0;
+            font-size: 0.92rem;
+            gap: 6px;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+        }
+
+        .stat-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            color: var(--text-parchment);
+            font-size: 0.86rem;
+        }
+
+        .stat-val.gold { color: var(--accent-gold); }
+        .stat-val.blood { color: var(--accent-blood-bright); }
+        .stat-val.sorcery { color: var(--accent-sorcery); }
+        .stat-val.stygian { color: #b48ce0; }
+
+        .divider {
+            border-top: 1px dashed rgba(158, 141, 118, 0.22);
+            margin: 7px 0;
+        }
+
+        select.forged-select {
+            background: #14100d;
+            color: var(--text-parchment);
+            border: 1px solid var(--border-iron);
+            border-radius: 5px;
+            padding: 3px 8px;
+            font-family: 'Crimson Pro', serif;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: border-color 0.15s ease;
+        }
+
+        select.forged-select:hover,
+        select.forged-select:focus {
+            border-color: var(--accent-gold);
+            outline: none;
+        }
+
+        button.action-btn {
+            background: linear-gradient(180deg, #b8832c 0%, #875a16 100%);
+            border: 1px solid #e5b864;
+            color: #140e07;
+            font-family: 'Crimson Pro', serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 4px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(212, 163, 72, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+            transition: transform 0.06s ease, filter 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        button.action-btn:hover:not(:disabled) {
+            filter: brightness(1.12);
+        }
+
+        button.action-btn:active:not(:disabled) {
+            transform: translateY(1px) scale(0.985);
+        }
+
+        button.action-btn:disabled {
+            background: #2c241d;
+            border-color: #45382c;
+            color: #6b5d4d;
+            cursor: not-allowed;
+            box-shadow: none;
+            opacity: 0.72;
+        }
+
+        button.action-btn.mini {
+            padding: 2px 7px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+        }
+
+        @media (max-width: 720px) {
+            button.action-btn.mini {
+                padding: 5px 9px;
+                font-size: 0.78rem;
+            }
+        }
+
+        button.action-btn.danger-btn {
+            background: linear-gradient(180deg, #a62626 0%, #6e1515 100%);
+            border-color: #e05252;
+            color: #fff2f2;
+            box-shadow: 0 2px 8px rgba(166, 38, 38, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        button.action-btn.danger-btn:hover:not(:disabled) {
+            filter: brightness(1.14);
+        }
+
+        .btn-group-inline {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-left: auto;
+        }
+
+        .ring-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 4px;
+            margin: 8px 0;
+            background: #120e0b;
+            padding: 7px;
+            border-radius: 6px;
+            border: 1px solid var(--border-iron);
+        }
+
+        .sigil-stone {
+            aspect-ratio: 1;
+            border-radius: 3px;
+            background: #231c16;
+            border: 1px solid #3a2f25;
+            transition: background 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .sigil-stone.charged {
+            background: var(--accent-sorcery);
+            border-color: #7ef2d4;
+            box-shadow: 0 0 8px rgba(61, 168, 142, 0.65);
+        }
+
+        .edicts-container {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 340px;
+            overflow-y: auto;
+            padding: 2px 4px 8px 0;
+            border-bottom: 1px solid rgba(70, 56, 43, 0.55);
+            box-shadow: inset 0 -10px 12px -10px rgba(0, 0, 0, 0.85);
+        }
+
+        .edict-item {
+            background: var(--bg-panel-elevated);
+            border: 1px solid var(--border-iron);
+            border-left: 3px solid var(--accent-gold);
+            border-radius: 5px;
+            padding: 6px 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .edict-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .edict-title {
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--text-parchment);
+        }
+
+        .edict-cost {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: var(--accent-gold);
+        }
+
+        .edict-desc {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            line-height: 1.25;
+        }
+
+        .pit-arena {
+            background: #110c0a;
+            border: 1px solid #4a1e1e;
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin-top: 6px;
+        }
+
+        .pit-fighters {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+        }
+
+        .health-bar-bg {
+            width: 100%;
+            height: 7px;
+            background: #261616;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 3px;
+        }
+
+        .health-bar-fill {
+            height: 100%;
+            transition: width 0.15s ease;
+        }
+
+        .health-bar-fill.champion { background: var(--accent-gold); }
+        .health-bar-fill.horror { background: var(--accent-blood-bright); }
+
+        .conquest-bar-bg {
+            width: 100%;
+            height: 14px;
+            background: #120e0b;
+            border: 1px solid var(--border-gold);
+            border-radius: 7px;
+            overflow: hidden;
+            margin: 6px 0;
+        }
+
+        .conquest-bar-bg.micro {
+            height: 6px;
+            border-color: var(--border-iron);
+            margin: 3px 0 6px;
+        }
+
+        .conquest-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #7c52a5, #d4a348);
+            width: 0%;
+            transition: width 0.25s ease;
+        }
+
+        .conquest-bar-fill.drift {
+            background: linear-gradient(90deg, #8a2020, var(--accent-blood-bright));
+        }
+
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-top: 6px;
+        }
+
+        .avatar-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 5px 4px !important;
+            font-size: 0.78rem !important;
+            line-height: 1.15;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 16px;
+        }
+
+        .modal-card {
+            background: var(--bg-panel-elevated);
+            border: 2px solid var(--border-gold);
+            border-radius: 10px;
+            max-width: 500px;
+            width: 100%;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+        }
+
+        .modal-card textarea {
+            width: 100%;
+            height: 100px;
+            background: #0e0b09;
+            border: 1px solid var(--border-iron);
+            color: var(--text-parchment);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            padding: 8px;
+            border-radius: 6px;
+            margin: 10px 0;
+            resize: none;
+        }
+
+        footer {
+            margin-top: 16px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border-iron);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        button.footer-btn {
+            background: var(--bg-panel-elevated);
+            border: 1px solid var(--border-iron);
+            color: var(--text-parchment);
+            font-family: 'Crimson Pro', serif;
+            font-weight: 600;
+            font-size: 0.86rem;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: none;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        button.footer-btn:hover {
+            background: #352a21;
+            border-color: var(--accent-gold);
+            color: #fff;
+            filter: none;
+        }
+
+        button.footer-btn.danger-btn {
+            border-color: #6e2222;
+            color: #e08b8b;
+        }
+
+        button.footer-btn.danger-btn:hover {
+            background: #471414;
+            border-color: var(--accent-blood-bright);
+            color: #fff;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #14100d; }
+        ::-webkit-scrollbar-thumb { background: #46382b; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="title-block">
+                <h1>THE EXILED CONQUEROR</h1>
+                <div class="subtitle">From the Cross of the Broken River to the Throne of Hyboria</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div id="crom-marks-badge" class="stage-badge hidden" style="border-color: var(--accent-sorcery); color: var(--accent-sorcery);">Marks of Crom: 0 (+0%)</div>
+                <div id="stage-badge" class="stage-badge">STAGE I: THE WHEEL OF PAIN</div>
+            </div>
+        </header>
+
+        <div class="chronicle-wrapper">
+            <div class="chronicle-box" id="chronicle-box">
+                <div class="chronicle-line">You awaken nailed to a weathered cross in the scorching Exiled Lands...</div>
+                <div class="chronicle-line">Your iron bracelet hums with ancient Stygian sorcery.</div>
+                <div class="chronicle-line latest">Turn the Wheel of Pain. Break the weak. Forge your dominion.</div>
+            </div>
+
+            <div id="purge-banner" class="hidden">
+                <div style="flex: 1; min-width: 220px;">
+                    <div class="purge-title" id="purge-title">⚔️ A PURGE APPROACHES YOUR WALLS!</div>
+                    <div style="font-size: 0.82rem; color: #f5baba;" id="purge-desc">Darfari Cannibals march on your slave pens! Fortify before they breach!</div>
+                    <div class="purge-timer-bar"><div class="purge-timer-fill" id="purge-timer-fill"></div></div>
+                </div>
+                <div class="btn-group-inline">
+                    <button id="purge-defend-gold-btn" class="action-btn">Hire Mercenaries (<span id="purge-gold-cost">200</span> Gold)</button>
+                    <button id="purge-defend-disc-btn" class="action-btn">Rally Taskmasters (<span id="purge-disc-cost">150</span> Disc)</button>
+                </div>
+            </div>
+        </div>
+
+        <section class="hero-panel">
+            <div class="thrall-counter-wrap">
+                <span class="thrall-counter-label" id="hero-label">Broken Thralls Forged</span>
+                <span class="thrall-counter-value" id="total-thralls">0</span>
+                <span class="thrall-rate-sub" id="thralls-per-sec">0 Thralls / sec</span>
+            </div>
+
+            <div class="wheel-action-cluster">
+                <div class="wheel-visual-box" id="wheel-visual-box">
+                    <svg id="wheel-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3">
+                        <circle cx="32" cy="32" r="24" />
+                        <circle cx="32" cy="32" r="6" />
+                        <line x1="32" y1="2" x2="32" y2="62" />
+                        <line x1="2" y1="32" x2="62" y2="32" />
+                        <line x1="11" y1="11" x2="53" y2="53" />
+                        <line x1="53" y1="11" x2="11" y2="53" />
+                    </svg>
+                    <div style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.2;">
+                        <div><span id="hero-status-prefix">Active T4 Champion: </span><strong id="t4-count-display" style="color:var(--accent-gold);">0 / 1</strong></div>
+                        <div id="milestone-hint" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Goal: Forge 50 Broken Thralls to unlock Warlord Command</div>
+                        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:2px;">
+                            <span id="avatar-active-badge" class="hidden" style="color: var(--accent-sorcery); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;">Avatar Active!</span>
+                        </div>
+                    </div>
+                    <div id="t4-timer-badge" class="hidden">
+                        <div class="t4-banner-row">
+                            <span>⚔️ T4 CHAMPION FRENZY (+25%)</span>
+                            <span id="t4-timer-text" style="font-family: 'JetBrains Mono', monospace; color: var(--accent-gold-hover);">10.0s</span>
+                        </div>
+                        <div class="t4-timer-bar"><div id="t4-timer-fill" class="t4-timer-fill"></div></div>
+                    </div>
+                </div>
+                <button id="turn-wheel-btn" class="btn-primary-forged" title="Shortcut: Spacebar">TURN WHEEL OF PAIN [Space]</button>
+            </div>
+        </section>
+
+        <div class="game-grid single-col" id="game-grid">
+            <div class="game-column" id="col-primary">
+                <div class="module-card" id="trade-module">
+                    <div class="module-header" tabindex="0" data-tooltip="Set your Thrall Bounty and employ Tavern Criers to sell broken thralls in Sepermeru for Gold Coins.">
+                        <span class="module-header-title">Sepermeru Slave Trade <span class="header-help-badge">?</span></span>
+                        <span class="stat-val gold" id="funds-display">0 Gold Coins</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Unsold Thralls in Pens:</span>
+                        <span class="stat-val" id="unsold-thralls">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Thrall Bounty:</span>
+                        <div class="btn-group-inline">
+                            <button id="lower-price-btn" class="action-btn mini">-1</button>
+                            <span class="stat-val gold" id="price-display">1 Gold Coin</span>
+                            <button id="raise-price-btn" class="action-btn mini">+1</button>
+                        </div>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Warlord Demand:</span>
+                        <span class="stat-val" id="demand-display">80%</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Sepermeru Income:</span>
+                        <span class="stat-val gold" id="income-rate-display">0 Gold / sec</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Tavern Criers (Lvl <span id="criers-level">1</span>):</span>
+                        <button id="buy-criers-btn" class="action-btn">Hire (<span id="criers-cost">1,000</span> Gold)</button>
+                    </div>
+                </div>
+
+                <div class="module-card" id="production-module">
+                    <div class="module-header" id="production-header" tabindex="0" data-tooltip="Stockpile Gruel and construct Lesser and Greater Wheels of Pain to automatically break captured thralls.">
+                        <span class="module-header-title"><span id="production-title-text">Wheels of Pain</span> <span class="header-help-badge">?</span></span>
+                        <span class="stat-val gold" id="wheel-speed-badge">1.0x Speed</span>
+                    </div>
+
+                    <div id="stage1-production">
+                        <div class="stat-row">
+                            <span class="stat-label">Gruel Stockpile:</span>
+                            <span class="stat-val" id="gruel-display">1,000 Gruel (0/s)</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Restock Gruel (+1,000):</span>
+                            <button id="buy-gruel-btn" class="action-btn">Buy (<span id="gruel-cost">200</span> Gold)</button>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="stat-row">
+                            <span class="stat-label">Lesser Wheels (<span id="lesser-wheels-count">0</span>):</span>
+                            <div class="btn-group-inline">
+                                <button id="buy-lesser-wheel-btn" class="action-btn">Build (<span id="lesser-wheel-cost">100</span>)</button>
+                                <button id="buy-lesser-wheel-10-btn" class="action-btn mini">+10</button>
+                                <button id="buy-lesser-wheel-max-btn" class="action-btn mini">Max Buy (0)</button>
+                            </div>
+                        </div>
+                        <div class="stat-row hidden" id="greater-wheel-row">
+                            <span class="stat-label">Greater Wheels (<span id="greater-wheels-count">0</span>):</span>
+                            <div class="btn-group-inline">
+                                <button id="buy-greater-wheel-btn" class="action-btn">Build (<span id="greater-wheel-cost">10,000</span>)</button>
+                                <button id="buy-greater-wheel-10-btn" class="action-btn mini">+10</button>
+                                <button id="buy-greater-wheel-max-btn" class="action-btn mini">Max Buy (0)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="stage2-production" class="hidden">
+                        <div class="stat-row">
+                            <span class="stat-label">Unquarried Exiled Stone:</span>
+                            <span class="stat-val" id="stone-display">100.00%</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Subjugated Work Legions:</span>
+                            <span class="stat-val gold" id="legions-display">0</span>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="stat-row">
+                            <span class="stat-label">Quarry Legions (<span id="quarry-count">0</span>):</span>
+                            <div class="btn-group-inline">
+                                <button id="buy-quarry-btn" class="action-btn">Raise (<span id="quarry-cost">1,000</span>)</button>
+                                <button id="buy-quarry-10-btn" class="action-btn mini">+10</button>
+                                <button id="buy-quarry-max-btn" class="action-btn mini">Max Buy (0)</button>
+                            </div>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Supply Caravans (<span id="caravan-count">0</span> | +12%/ea):</span>
+                            <div class="btn-group-inline">
+                                <button id="buy-caravan-btn" class="action-btn">Deploy (<span id="caravan-cost">5,000</span>)</button>
+                                <button id="buy-caravan-10-btn" class="action-btn mini">+10</button>
+                                <button id="buy-caravan-max-btn" class="action-btn mini">Max Buy (0)</button>
+                            </div>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Black Ice Citadels (<span id="citadel-count">0</span>):</span>
+                            <div class="btn-group-inline">
+                                <button id="buy-citadel-btn" class="action-btn">Erect (<span id="citadel-cost">50,000</span>)</button>
+                                <button id="buy-citadel-10-btn" class="action-btn mini">+10</button>
+                                <button id="buy-citadel-max-btn" class="action-btn mini">Max Buy (0)</button>
+                            </div>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="stat-row">
+                            <span class="stat-label">Realm Focus Split:</span>
+                            <span class="stat-val gold" id="doctrine-split-display">50% Conscription / 50% Siege</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label" style="font-size:0.8rem;">Conscription</span>
+                            <input type="range" id="doctrine-slider" min="0" max="100" value="50" style="flex:1; accent-color:var(--accent-gold);">
+                            <span class="stat-label" style="font-size:0.8rem;">Siege</span>
+                        </div>
+                    </div>
+
+                    <div id="stage3-production" class="hidden">
+                        <div class="stat-row">
+                            <span class="stat-label">Hyboria Conquered:</span>
+                            <span class="stat-val stygian" id="hyboria-pct">0.0000%</span>
+                        </div>
+                        <div class="conquest-bar-bg"><div id="hyboria-bar" class="conquest-bar-fill"></div></div>
+                        <div class="stat-row">
+                            <span class="stat-label">Stygian War-Galleys:</span>
+                            <span class="stat-val gold" id="galleys-display">1</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Conquering Warlords:</span>
+                            <span class="stat-val" id="warlords-display">0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Vanguard Drift Alert (>50% slows):</span>
+                            <span class="stat-val blood" id="drift-display">0%</span>
+                        </div>
+                        <div class="conquest-bar-bg micro"><div id="drift-bar" class="conquest-bar-fill drift"></div></div>
+                        <div class="divider"></div>
+                        <div class="stat-row">
+                            <span class="stat-label">Launch New War-Galley:</span>
+                            <button id="build-galley-btn" class="action-btn">Construct (<span id="galley-cost">100K</span>)</button>
+                        </div>
+                        <div id="ascension-box" class="hidden" style="margin-top:8px; text-align:center;">
+                            <button id="open-ascension-btn" class="action-btn" style="width:100%; border-color:var(--accent-sorcery);">⚡ ASCEND TO CROM'S MOUNTAIN ⚡</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-column hidden" id="col-command">
+                <div class="module-card hidden" id="command-module">
+                    <div class="module-header" tabindex="0" data-tooltip="Appoint Taskmasters to raise your Discipline cap and generation rate, and Slavers to scheme Cunning once Discipline is full.">
+                        <span class="module-header-title">Warlord Command <span class="header-help-badge">?</span></span>
+                        <span class="stat-val" id="command-cap">2 Officers</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Discipline (Willpower):</span>
+                        <span class="stat-val"><span id="discipline-display">0</span> / <span id="discipline-cap">1,000</span></span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Cunning (Schemes):</span>
+                        <span class="stat-val sorcery" id="cunning-display">0</span>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="stat-row">
+                        <span class="stat-label">Taskmasters (<span id="taskmasters-count">1</span>):</span>
+                        <button id="add-taskmaster-btn" class="action-btn mini">Appoint (<span id="taskmaster-cost">100 Gold</span>)</button>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Slavers (<span id="slavers-count">1</span>):</span>
+                        <button id="add-slaver-btn" class="action-btn mini">Appoint (<span id="slaver-cost">100 Gold</span>)</button>
+                    </div>
+
+                    <div id="ring-sorcery-section" class="hidden">
+                        <div class="divider"></div>
+                        <div class="stat-row">
+                            <span class="stat-label">Serpent Ring of Set (Sigils):</span>
+                            <button id="channel-ring-btn" class="action-btn" title="Shortcut: C">Channel Ring [C] (<span id="ring-bonus-preview">+0</span> Disc)</button>
+                        </div>
+                        <div class="ring-grid" id="ring-grid"></div>
+                        <div class="stat-row">
+                            <span class="stat-label">Blood-Sacrifice Sigil (<span id="sigil-count">1</span>/10):</span>
+                            <button id="buy-sigil-btn" class="action-btn">Engrave (<span id="sigil-cost">500</span> Cunning)</button>
+                        </div>
+                    </div>
+
+                    <div id="coven-sorcery-section" class="hidden">
+                        <div class="divider"></div>
+                        <div class="stat-row">
+                            <span class="stat-label">Sorcerous Tributes:</span>
+                            <span class="stat-val stygian" id="coven-tributes-display">0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">Blood-Channeling Level <span id="blood-channel-level">0</span>:</span>
+                            <button id="upgrade-blood-channel-btn" class="action-btn">Empower (<span id="blood-channel-cost">5,000</span> Cunning)</button>
+                        </div>
+                    </div>
+
+                    <div id="avatar-summon-section" class="hidden">
+                        <div class="divider"></div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 3px;">Tier 3 Altar True Names (30s 5x Surge):</div>
+                        <div class="avatar-grid">
+                            <button id="summon-set-btn" class="action-btn avatar-btn">
+                                <span>🐍 Giant Snake</span>
+                                <span style="font-size:0.68rem;">1,500 Renown</span>
+                            </button>
+                            <button id="summon-yog-btn" class="action-btn avatar-btn">
+                                <span>👁️ Avatar of Yog</span>
+                                <span style="font-size:0.68rem;">1,500 Renown</span>
+                            </button>
+                            <button id="summon-mitra-btn" class="action-btn avatar-btn">
+                                <span>☀️ Colossus Mitra</span>
+                                <span style="font-size:0.68rem;">1,500 Renown</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="module-card hidden" id="treasury-module">
+                    <div class="module-header" tabindex="0" data-tooltip="Invest spare Gold Coins into Relic Hunter vaults and black-market trade routes to compound passive interest over time.">
+                        <span class="module-header-title">Relic Hunter Treasury <span class="header-help-badge">?</span></span>
+                        <span class="stat-val gold" id="vault-total">0 Gold</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Treasure Coffer:</span>
+                        <span class="stat-val" id="vault-cash">0 Gold</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Stygian Relics & Artifacts:</span>
+                        <span class="stat-val gold" id="vault-relics">0 Gold</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Estimated Vault Yield:</span>
+                        <span class="stat-val sorcery" id="vault-yield-display">+0 Gold / sec</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Trade Risk:</span>
+                        <select id="risk-select" class="forged-select">
+                            <option value="low">Cautious (Sepermeru)</option>
+                            <option value="med" selected>Balanced (Black Galleon)</option>
+                            <option value="high">Reckless (Unnamed City)</option>
+                        </select>
+                    </div>
+                    <div class="divider"></div>
+                    <div class="stat-row">
+                        <button id="deposit-btn" class="action-btn">Deposit Gold</button>
+                        <button id="withdraw-btn" class="action-btn">Withdraw Gold</button>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Vault Tier <span id="vault-tier">1</span>:</span>
+                        <button id="upgrade-vault-btn" class="action-btn">Expand (<span id="vault-upgrade-cost">100</span> Renown)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="game-column hidden" id="col-edicts">
+                <div class="module-card hidden" id="arena-module">
+                    <div class="module-header" tabindex="0" data-tooltip="Pit your gladiators against Abyssal Horrors in the Dregs Blood-Pit to earn Arena Renown, boosting Sepermeru demand and unlocking Tier 3 Altars.">
+                        <span class="module-header-title">The Dregs Blood-Pit <span class="header-help-badge">?</span></span>
+                        <span class="stat-val blood" id="renown-display">0 Arena Renown</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">War-Stance Doctrine:</span>
+                        <select id="stance-select" class="forged-select">
+                            <option value="BERSERK">Cimmerian Berserk (+40% Renown)</option>
+                            <option value="PHALANX">Aquilonian Phalanx (Safe Defense)</option>
+                            <option value="AMBUSH">Darfari Ambush (Loot Gold)</option>
+                            <option value="BLOODLUST">Setite Bloodlust (Loot Cunning)</option>
+                        </select>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Bout Wager:</span>
+                        <button id="run-bout-btn" class="action-btn">Host Bout (<span id="bout-cost">1,000</span> Cunning)</button>
+                    </div>
+                    <div class="pit-arena">
+                        <div class="pit-fighters">
+                            <span>Champion: <strong id="champ-hp-text" style="color:var(--accent-gold);">100%</strong></span>
+                            <span>vs</span>
+                            <span>Abyssal Horror: <strong id="horror-hp-text" style="color:var(--accent-blood-bright);">100%</strong></span>
+                        </div>
+                        <div class="health-bar-bg"><div id="champ-hp-bar" class="health-bar-fill champion" style="width:100%"></div></div>
+                        <div class="health-bar-bg"><div id="horror-hp-bar" class="health-bar-fill horror" style="width:100%"></div></div>
+                        <div id="pit-status-text" style="font-size:0.8rem; color:var(--text-muted); margin-top:5px; font-style:italic;">
+                            Pit awaits a blood wager...
+                        </div>
+                    </div>
+                    <div class="stat-row" style="margin-top:6px;">
+                        <span class="stat-label">Auto-Gladiators:</span>
+                        <button id="toggle-auto-bout-btn" class="action-btn mini">OFF</button>
+                    </div>
+                </div>
+
+                <div class="module-card hidden" id="edicts-module">
+                    <div class="module-header" tabindex="0" data-tooltip="Spend Discipline, Cunning, Gold Coins, and Renown to enact permanent laws, unlock new buildings, and break the Ghost Fence.">
+                        <span class="module-header-title">Warlord Edicts & Schemes <span class="header-help-badge">?</span></span>
+                        <span class="stat-val" id="edicts-count">0 Available</span>
+                    </div>
+                    <div class="edicts-container" id="edicts-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div>
+                <strong>THE EXILED CONQUEROR</strong> &mdash; <em>Based on Universal Paperclips, inspired by Conan Exiles &mdash; Redesigned by BWacho</em>
+            </div>
+            <div class="btn-group-inline">
+                <button id="mute-btn" class="footer-btn">🔊 Sound: ON</button>
+                <button id="save-btn" class="footer-btn">Save Progress</button>
+                <button id="export-import-btn" class="footer-btn">Export / Import Scroll</button>
+                <button id="reset-btn" class="footer-btn danger-btn">New Exile (Reset)</button>
+            </div>
+        </footer>
+    </div>
+
+    <div id="save-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <h3 style="font-family: 'Cinzel', serif; color: var(--accent-gold); margin-bottom: 4px;">Scroll of Eternal Dominion</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted);">Copy this runic cipher to back up your empire, or paste a saved cipher below to restore it.</p>
+            <textarea id="save-code-area" placeholder="Paste save scroll cipher here..."></textarea>
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button id="copy-save-code-btn" class="action-btn">Copy Cipher</button>
+                <button id="import-save-code-btn" class="action-btn">Load Cipher</button>
+                <button id="close-save-modal-btn" class="footer-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="ascension-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <h3 style="font-family: 'Cinzel', serif; color: var(--accent-sorcery); margin-bottom: 6px;">Crom's Ascension (New Game+)</h3>
+            <p style="font-size: 0.95rem; color: var(--text-parchment); margin-bottom: 8px;">
+                You have conquered every kingdom from Cimmeria to Stygia. Crom laughs from his mountain—offering you a chance to be cast back onto the Cross of the Broken River with a permanent <strong>Mark of Crom</strong>.
+            </p>
+            <p style="font-size: 0.9rem; color: var(--accent-gold); margin-bottom: 12px;">
+                Each Mark of Crom grants a permanent <strong>+25% multiplicative bonus</strong> to all Thrall breaking, Discipline, Cunning, and Conquest speeds across all future runs!
+            </p>
+            <div style="display: flex; justify-content: flex-end; gap: 8px;">
+                <button id="confirm-ascension-btn" class="action-btn" style="border-color: var(--accent-sorcery); color: var(--accent-sorcery);">Ascend (+1 Mark of Crom)</button>
+                <button id="close-ascension-modal-btn" class="footer-btn">Remain Emperor</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // DOM CACHE & DIRTY-CHECK HELPERS
+        // ==========================================
+        const DOM = {};
+        const _textCache = new Map();
+        const _disabledCache = new Map();
+        const _visibleCache = new Map();
+        const _widthCache = new Map();
+        const sigilStones = [];
+        let _lastWheelAngle = -1;
+
+        function $(id) {
+            return DOM[id] || (DOM[id] = document.getElementById(id));
+        }
+
+        function setText(id, val) {
+            if (_textCache.get(id) === val) return;
+            _textCache.set(id, val);
+            const el = $(id);
+            if (el) el.textContent = val;
+        }
+
+        function setDisabled(id, isDisabled) {
+            const flag = Boolean(isDisabled);
+            if (_disabledCache.get(id) === flag) return;
+            _disabledCache.set(id, flag);
+            const el = $(id);
+            if (el) el.disabled = flag;
+        }
+
+        function setVisible(id, isVisible) {
+            const flag = Boolean(isVisible);
+            if (_visibleCache.get(id) === flag) return;
+            _visibleCache.set(id, flag);
+            const el = $(id);
+            if (el) el.classList.toggle("hidden", !flag);
+        }
+
+        function setWidthPct(id, pct) {
+            const clamped = Math.max(0, Math.min(100, pct)).toFixed(2) + "%";
+            if (_widthCache.get(id) === clamped) return;
+            _widthCache.set(id, clamped);
+            const el = $(id);
+            if (el) el.style.width = clamped;
+        }
+
+        // ==========================================
+        // AUDIO SYNTHESIZER (TONE.JS)
+        // ==========================================
+        let soundEnabled = true;
+        let audioReady = false;
+        let membraneSynth = null;
+        let metalSynth = null;
+
+        function initAudio() {
+            if (audioReady || typeof Tone === "undefined") return;
+            try {
+                Tone.start().catch(() => {});
+                membraneSynth = new Tone.MembraneSynth({
+                    pitchDecay: 0.04,
+                    octaves: 3,
+                    envelope: { attack: 0.005, decay: 0.16, sustain: 0.01, release: 0.2 }
+                }).toDestination();
+                membraneSynth.volume.value = -10;
+
+                metalSynth = new Tone.MetalSynth({
+                    frequency: 240,
+                    envelope: { attack: 0.002, decay: 0.12, release: 0.1 },
+                    harmonicity: 5.1,
+                    modulationIndex: 18,
+                    resonance: 2400,
+                    octaves: 1.2
+                }).toDestination();
+                metalSynth.volume.value = -16;
+                audioReady = true;
+            } catch (e) {}
+        }
+
+        function playSfx(type) {
+            if (!soundEnabled) return;
+            if (!audioReady) initAudio();
+            if (!audioReady) return;
+            try {
+                const now = Tone.now();
+                if (type === "wheel") {
+                    membraneSynth.triggerAttackRelease("G1", "16n", now);
+                } else if (type === "coin") {
+                    metalSynth.triggerAttackRelease("C6", "32n", now);
+                } else if (type === "edict") {
+                    membraneSynth.triggerAttackRelease("C2", "8n", now);
+                    metalSynth.triggerAttackRelease("G5", "16n", now + 0.05);
+                } else if (type === "purge") {
+                    membraneSynth.triggerAttackRelease("D1", "4n", now);
+                }
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // CHRONICLE LOGGING
+        // ==========================================
+        const logHistory = [
+            "You awaken nailed to a weathered cross in the scorching Exiled Lands...",
+            "Your iron bracelet hums with ancient Stygian sorcery.",
+            "Turn the Wheel of Pain. Break the weak. Forge your dominion."
+        ];
+
+        function addLog(msg) {
+            if (logHistory[logHistory.length - 1] === msg) return;
+            logHistory.push(msg);
+            if (logHistory.length > 3) logHistory.shift();
+            const box = $("chronicle-box");
+            if (!box) return;
+            box.textContent = "";
+            logHistory.forEach((line, idx) => {
+                const div = document.createElement("div");
+                div.className = idx === logHistory.length - 1 ? "chronicle-line latest" : "chronicle-line";
+                div.textContent = line;
+                box.appendChild(div);
+            });
+        }
+
+        // ==========================================
+        // GAME STATE & PERSISTENCE
+        // ==========================================
+        const SAVE_KEY = "exiled_conqueror_save_v1";
+
+        const DEFAULT_STATE = {
+            stage: 1,
+            totalThralls: 0,
+            unsoldThralls: 0,
+            funds: 0,
+            price: 1,
+            criersLevel: 1,
+            criersCost: 1000,
+            gruel: 1000,
+            gruelCost: 200,
+            lesserWheels: 0,
+            lesserWheelCost: 100,
+            greaterWheels: 0,
+            greaterWheelCost: 10000,
+            greaterWheelsUnlocked: false,
+            wheelMultiplier: 1.0,
+            autoRestockGruel: false,
+
+            t4Champions: 0,
+            t4Timer: 0,
+
+            commandUnlocked: false,
+            discipline: 0,
+            cunning: 0,
+            taskmasters: 1,
+            slavers: 1,
+
+            ringUnlocked: false,
+            sigilCount: 1,
+            sigilCharges: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            sigilCost: 500,
+
+            treasuryUnlocked: false,
+            vaultCash: 0,
+            vaultRelics: 0,
+            vaultTier: 1,
+            vaultUpgradeCost: 100,
+            riskMode: "med",
+
+            arenaUnlocked: false,
+            renown: 0,
+            boutActive: false,
+            boutCost: 1000,
+            champHp: 100,
+            horrorHp: 100,
+            autoBout: false,
+            autoBoutUnlocked: false,
+            stanceMode: "BERSERK",
+
+            altarsUnlocked: false,
+            activeAvatar: null,
+            avatarTimer: 0,
+
+            purgeActive: false,
+            purgeTimer: 0,
+            purgeMaxTimer: 22,
+            purgeGoldCost: 200,
+            purgeDiscCost: 150,
+            purgeCooldown: 45,
+
+            stoneRemaining: 100.0,
+            legions: 0,
+            quarries: 0,
+            quarryCost: 1000,
+            caravans: 0,
+            caravanCost: 5000,
+            citadels: 0,
+            citadelCost: 50000,
+            doctrineSlider: 50,
+            covenUnlocked: false,
+            covenTributes: 0,
+            bloodChannelLevel: 0,
+            bloodChannelCost: 5000,
+
+            hyboriaConquered: 0.0,
+            galleys: 1,
+            galleyCost: 100000,
+            warlords: 0,
+            driftAlert: 0,
+
+            cromMarks: 0,
+            completedEdicts: [],
+            wheelAngle: 0,
+            lastTick: Date.now()
+        };
+
+        let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        let lastThrallsPerSec = 0;
+        let lastEdictSignature = "";
+
+        // ==========================================
+        // NUMBER FORMATTING & MATH HELPERS
+        // ==========================================
+        const SUFFIXES = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc"];
+
+        function fmt(n) {
+            if (!Number.isFinite(n) || n < 0) return "0";
+            if (n < 1000) return Math.floor(n).toLocaleString();
+            const tier = Math.min(SUFFIXES.length - 1, Math.floor(Math.log10(n) / 3));
+            const scale = Math.pow(10, tier * 3);
+            const scaled = n / scale;
+            return scaled.toFixed(scaled < 10 ? 2 : 1) + SUFFIXES[tier];
+        }
+
+        function fmtGold(n) {
+            if (!Number.isFinite(n) || n <= 0) return "0";
+            return Math.floor(n).toLocaleString();
+        }
+
+        function calcBulkCost(baseCost, growth, count) {
+            if (count <= 0) return 0;
+            return Math.floor(baseCost * ((Math.pow(growth, count) - 1) / (growth - 1)));
+        }
+
+        function calcMaxAffordable(currency, baseCost, growth) {
+            if (currency < baseCost) return 0;
+            let raw = Math.floor(Math.log(1 + (currency * (growth - 1)) / baseCost) / Math.log(growth));
+            while (raw > 0 && calcBulkCost(baseCost, growth, raw) > currency) {
+                raw--;
+            }
+            return Math.max(0, raw);
+        }
+
+        function getCromMultiplier() {
+            return 1 + (state.cromMarks * 0.25);
+        }
+
+        function getOfficerCost(count) {
+            const base = state.stage === 1 ? 100 : 1000;
+            return Math.floor(base * Math.pow(1.45, Math.max(0, count - 1)));
+        }
+
+        function getDemand() {
+            const baseDemand = Math.max(8, Math.min(250, Math.floor((110 / Math.pow(state.price, 1.12)) + (state.criersLevel - 1) * 14 + Math.sqrt(state.renown) * 1.5)));
+            return baseDemand;
+        }
+
+        function getSalesRate() {
+            const demand = getDemand();
+            const penScale = Math.pow(Math.max(1, state.unsoldThralls), 0.35);
+            return (demand / 18) * (1 + (state.criersLevel - 1) * 0.45) * penScale;
+        }
+
+        function getWheelMultiplier() {
+            let mult = state.wheelMultiplier * getCromMultiplier();
+            if (state.t4Champions > 0 && state.t4Timer > 0) mult *= 1.25;
+            if (state.activeAvatar && state.avatarTimer > 0) mult *= 5.0;
+            return mult;
+        }
+
+        // ==========================================
+        // WARLORD EDICTS (PROJECTS & UPGRADES)
+        // ==========================================
+        const EDICTS = [
+            {
+                id: "ed_command",
+                title: "Appoint Warlord Command",
+                costText: "50 Broken Thralls",
+                desc: "Unlock Discipline, Cunning, and ruthless Taskmasters to oversee your growing empire.",
+                req: () => !state.commandUnlocked && state.totalThralls >= 25,
+                canAfford: () => state.totalThralls >= 50,
+                buy: () => {
+                    state.commandUnlocked = true;
+                    syncUnlockedPanels();
+                    addLog("Warlord Command established! Taskmasters and Slavers await your orders.");
+                }
+            },
+            {
+                id: "ed_iron_lash",
+                title: "Hardened Iron Lashings",
+                costText: "400 Discipline",
+                desc: "Reinforce wheel spokes with black iron. Increases Wheel output by +50%.",
+                req: () => state.commandUnlocked && state.stage === 1,
+                canAfford: () => state.discipline >= 400,
+                buy: () => {
+                    state.discipline -= 400;
+                    state.wheelMultiplier *= 1.5;
+                    addLog("Hardened iron lashings installed. The Wheels groan faster.");
+                }
+            },
+            {
+                id: "ed_serpent_ring",
+                title: "Serpent Ring of Set",
+                costText: "900 Discipline",
+                desc: "Unlock sorcerous sigil stones that charge passively for massive Discipline surges.",
+                req: () => state.commandUnlocked && !state.ringUnlocked,
+                canAfford: () => state.discipline >= 900,
+                buy: () => {
+                    state.discipline -= 900;
+                    state.ringUnlocked = true;
+                    initRingSigils();
+                    syncUnlockedPanels();
+                    addLog("The Serpent Ring of Set coils around your finger, pulsing with jade light.");
+                }
+            },
+            {
+                id: "ed_auto_gruel",
+                title: "Conscripted Gruel Cooks",
+                costText: "1,500 Gold Coins",
+                desc: "Automatically restock Gruel whenever supplies run low.",
+                req: () => state.lesserWheels >= 3 && !state.autoRestockGruel && state.stage === 1,
+                canAfford: () => state.funds >= 1500,
+                buy: () => {
+                    state.funds -= 1500;
+                    state.autoRestockGruel = true;
+                    addLog("Conscripted cooks now keep the gruel cauldrons boiling endlessly.");
+                }
+            },
+            {
+                id: "ed_greater_wheels",
+                title: "Greater Wheels of Pain",
+                costText: "1,200 Discipline",
+                desc: "Unlock colossal 8-spoke Greater Wheels capable of breaking 15 thralls per second each.",
+                req: () => state.commandUnlocked && !state.greaterWheelsUnlocked && state.stage === 1,
+                canAfford: () => state.discipline >= 1200,
+                buy: () => {
+                    state.discipline -= 1200;
+                    state.greaterWheelsUnlocked = true;
+                    syncUnlockedPanels();
+                    addLog("Architects unveil blueprints for the Greater Wheel of Pain!");
+                }
+            },
+            {
+                id: "ed_relic_treasury",
+                title: "Relic Hunter Treasury",
+                costText: "2,500 Cunning",
+                desc: "Open black-market vaults in Sepermeru to compound passive Gold interest.",
+                req: () => state.commandUnlocked && !state.treasuryUnlocked,
+                canAfford: () => state.cunning >= 2500,
+                buy: () => {
+                    state.cunning -= 2500;
+                    state.treasuryUnlocked = true;
+                    syncUnlockedPanels();
+                    addLog("Relic Hunters pledge their clandestine vaults to your treasury.");
+                }
+            },
+            {
+                id: "ed_dregs_pit",
+                title: "The Dregs Blood-Pit",
+                costText: "4,000 Cunning",
+                desc: "Open the subterranean fighting pits to earn Arena Renown and boost Sepermeru demand.",
+                req: () => state.commandUnlocked && !state.arenaUnlocked,
+                canAfford: () => state.cunning >= 4000,
+                buy: () => {
+                    state.cunning -= 4000;
+                    state.arenaUnlocked = true;
+                    syncUnlockedPanels();
+                    addLog("The Dregs Blood-Pit opens! Blood and Renown await the bold.");
+                }
+            },
+            {
+                id: "ed_named_taskmasters",
+                title: "Named Darfari Taskmasters",
+                costText: "3,500 Discipline",
+                desc: "Cruel Named Overseers double the speed of all Wheels of Pain (2x).",
+                req: () => state.greaterWheelsUnlocked && state.stage === 1,
+                canAfford: () => state.discipline >= 3500,
+                buy: () => {
+                    state.discipline -= 3500;
+                    state.wheelMultiplier *= 2.0;
+                    addLog("Named Darfari Taskmasters take the whip. Output doubles!");
+                }
+            },
+            {
+                id: "ed_auto_gladiators",
+                title: "Pit-Master's Bell",
+                costText: "300 Arena Renown",
+                desc: "Automatically enter your champions into Blood-Pit bouts whenever Cunning allows.",
+                req: () => state.arenaUnlocked && !state.autoBoutUnlocked,
+                canAfford: () => state.renown >= 300,
+                buy: () => {
+                    state.renown -= 300;
+                    state.autoBoutUnlocked = true;
+                    state.autoBout = true;
+                    addLog("The Pit-Master's Bell rings ceaselessly in the Dregs.");
+                }
+            },
+            {
+                id: "ed_tier3_altars",
+                title: "Tier 3 Temples of Set, Yog & Mitra",
+                costText: "1,000 Arena Renown",
+                desc: "Construct towering god-altars to manifest True Name Avatars for 30s 5x surges.",
+                req: () => state.arenaUnlocked && !state.altarsUnlocked,
+                canAfford: () => state.renown >= 1000,
+                buy: () => {
+                    state.renown -= 1000;
+                    state.altarsUnlocked = true;
+                    syncUnlockedPanels();
+                    addLog("Tier 3 Altars pierce the desert sky! The gods await blood sacrifice.");
+                }
+            },
+            {
+                id: "ed_sepermeru_hegemony",
+                title: "Sepermeru Trade Hegemony",
+                costText: "50,000 Gold Coins",
+                desc: "Buy every magistrate in Relic Hunter City. Triples Wheel efficiency (3x).",
+                req: () => state.treasuryUnlocked && state.stage === 1,
+                canAfford: () => state.funds >= 50000,
+                buy: () => {
+                    state.funds -= 50000;
+                    state.wheelMultiplier *= 3.0;
+                    addLog("Sepermeru bows to your gold! Trade caravans flood your coffers.");
+                }
+            },
+            {
+                id: "ed_bracelet_override",
+                title: "Override the Slave Bracelets",
+                costText: "15,000 Disc & 25,000 Cunning",
+                desc: "Reprogram every iron bracelet in the Exiled Lands to obey YOU. Subjugate the entire realm (Stage II)!",
+                req: () => state.stage === 1 && state.commandUnlocked,
+                canAfford: () => state.discipline >= 15000 && state.cunning >= 25000,
+                buy: () => {
+                    state.discipline -= 15000;
+                    state.cunning -= 25000;
+                    enterStage2();
+                }
+            },
+            {
+                id: "ed_kurak_coven",
+                title: "Kurak's Blood-Coven Sorcery",
+                costText: "30,000 Cunning",
+                desc: "Harness sacrificial blood-magic to generate Sorcerous Tributes that multiply Realm & Armada output.",
+                req: () => state.stage >= 2 && !state.covenUnlocked,
+                canAfford: () => state.cunning >= 30000,
+                buy: () => {
+                    state.cunning -= 30000;
+                    state.covenUnlocked = true;
+                    state.bloodChannelLevel = 1;
+                    syncUnlockedPanels();
+                    addLog("Kurak's Blood-Coven awakens! Dark sorcery fuels your war machine.");
+                }
+            },
+            {
+                id: "ed_black_ice_forges",
+                title: "Frost-Temple Black Ice Forges",
+                costText: "45,000 Discipline",
+                desc: "Equip all Quarry Legions and Citadels with star-metal tools (3x production).",
+                req: () => state.stage === 2,
+                canAfford: () => state.discipline >= 45000,
+                buy: () => {
+                    state.discipline -= 45000;
+                    state.wheelMultiplier *= 3.0;
+                    addLog("Black Ice weaponry forged in the Frozen North triples legion output!");
+                }
+            },
+            {
+                id: "ed_shatter_ghost_fence",
+                title: "Shatter the Cursed Ghost Fence",
+                costText: "100,000 Cunning & 10,000 Renown",
+                desc: "Combine the Keystone artifacts to bring down the green barrier and invade Hyboria (Stage III)!",
+                req: () => state.stage === 2 && state.stoneRemaining <= 35,
+                canAfford: () => state.cunning >= 100000 && state.renown >= 10000,
+                buy: () => {
+                    state.cunning -= 100000;
+                    state.renown -= 10000;
+                    enterStage3();
+                }
+            },
+            {
+                id: "ed_hyborian_war_stances",
+                title: "Imperial Hyborian War-Stances",
+                costText: "250,000 Cunning",
+                desc: "Drill your War-Galleys in ancient Acheronian tactics (2x Conquest & suppresses Vanguard Drift).",
+                req: () => state.stage === 3,
+                canAfford: () => state.cunning >= 250000,
+                buy: () => {
+                    state.cunning -= 250000;
+                    state.wheelMultiplier *= 2.0;
+                    state.driftAlert = Math.max(0, state.driftAlert - 25);
+                    addLog("Acheronian battle formations double your armada's conquest rate!");
+                }
+            },
+            {
+                id: "ed_crown_of_acheron",
+                title: "Reforge the Crown of Acheron",
+                costText: "1,000,000 Cunning & 50,000 Renown",
+                desc: "Command dead kings and living legions alike (5x Conquest speed across all Hyboria).",
+                req: () => state.stage === 3,
+                canAfford: () => state.cunning >= 1000000 && state.renown >= 50000,
+                buy: () => {
+                    state.cunning -= 1000000;
+                    state.renown -= 50000;
+                    state.wheelMultiplier *= 5.0;
+                    addLog("The Crown of Acheron rests upon your brow! Kingdoms crumble before you!");
+                }
+            }
+        ];
+
+        // ==========================================
+        // STAGE TRANSITIONS & PANEL VISIBILITY
+        // ==========================================
+        function syncUnlockedPanels() {
+            const hasCmd = state.commandUnlocked;
+            setVisible("col-command", hasCmd);
+            setVisible("command-module", hasCmd);
+            setVisible("col-edicts", hasCmd);
+            setVisible("edicts-module", hasCmd);
+
+            const grid = $("game-grid");
+            if (grid) grid.classList.toggle("single-col", !hasCmd);
+
+            setVisible("greater-wheel-row", state.greaterWheelsUnlocked);
+            setVisible("ring-sorcery-section", state.ringUnlocked);
+            setVisible("treasury-module", state.treasuryUnlocked);
+            setVisible("arena-module", state.arenaUnlocked);
+            setVisible("avatar-summon-section", state.altarsUnlocked);
+            setVisible("coven-sorcery-section", state.covenUnlocked);
+            setVisible("crom-marks-badge", state.cromMarks > 0);
+        }
+
+        function syncStageUI() {
+            document.body.classList.remove("stage-2-theme", "stage-3-theme");
+            const prodHeader = $("production-header");
+
+            if (state.stage === 1) {
+                setText("stage-badge", "STAGE I: THE WHEEL OF PAIN");
+                setText("hero-label", "Broken Thralls Forged");
+                setText("production-title-text", "Wheels of Pain");
+                setText("turn-wheel-btn", "TURN WHEEL OF PAIN [Space]");
+                if (prodHeader) prodHeader.setAttribute("data-tooltip", "Stockpile Gruel and construct Lesser and Greater Wheels of Pain to automatically break captured thralls.");
+                setVisible("trade-module", true);
+                setVisible("stage1-production", true);
+                setVisible("stage2-production", false);
+                setVisible("stage3-production", false);
+            } else if (state.stage === 2) {
+                document.body.classList.add("stage-2-theme");
+                setText("stage-badge", "STAGE II: SUBJUGATED REALM");
+                setText("hero-label", "Total Subjugated Thralls");
+                setText("production-title-text", "Subjugated Exiled Lands");
+                setText("turn-wheel-btn", "COMMAND LEGIONS [Space]");
+                if (prodHeader) prodHeader.setAttribute("data-tooltip", "Raise Quarry Legions, Supply Caravans, and Black Ice Citadels to harvest Exiled Stone until you can shatter the Ghost Fence.");
+                setVisible("trade-module", false);
+                setVisible("stage1-production", false);
+                setVisible("stage2-production", true);
+                setVisible("stage3-production", false);
+            } else if (state.stage === 3) {
+                document.body.classList.add("stage-3-theme");
+                setText("stage-badge", "STAGE III: HYBORIAN CONQUEST");
+                setText("hero-label", "Imperial Legion Strength");
+                setText("production-title-text", "Hyborian War-Armada");
+                setText("turn-wheel-btn", "LAUNCH INVASION [Space]");
+                if (prodHeader) prodHeader.setAttribute("data-tooltip", "Construct Stygian War-Galleys and command invasions across the seas until 100% of Hyboria is conquered.");
+                setVisible("trade-module", false);
+                setVisible("stage1-production", false);
+                setVisible("stage2-production", false);
+                setVisible("stage3-production", true);
+            }
+
+            syncUnlockedPanels();
+        }
+
+        function enterStage2() {
+            state.stage = 2;
+            state.purgeActive = false;
+            state.legions = Math.max(100, Math.floor(state.totalThralls * 0.25));
+            state.quarries = Math.max(1, state.lesserWheels);
+            state.citadels = state.greaterWheels;
+            setVisible("purge-banner", false);
+            syncStageUI();
+            playSfx("edict");
+            addLog("THE BRACELETS OBEY! Every exile from the Desert to the Volcano kneels to your will!");
+        }
+
+        function enterStage3() {
+            state.stage = 3;
+            state.purgeActive = false;
+            state.warlords = state.taskmasters + state.slavers;
+            setVisible("purge-banner", false);
+            syncStageUI();
+            playSfx("edict");
+            addLog("THE GHOST FENCE SHATTERS IN EMERALD LIGHT! Your Stygian War-Galleys set sail to conquer Hyboria!");
+        }
+
+        // ==========================================
+        // SERPENT RING OF SET INITIALIZATION
+        // ==========================================
+        function initRingSigils() {
+            const grid = $("ring-grid");
+            if (!grid) return;
+            grid.innerHTML = "";
+            sigilStones.length = 0;
+            for (let i = 0; i < 10; i++) {
+                const stone = document.createElement("div");
+                stone.className = "sigil-stone";
+                stone.id = `sigil-stone-${i}`;
+                grid.appendChild(stone);
+                sigilStones.push(stone);
+            }
+        }
+
+        // ==========================================
+        // CORE SIMULATION STEP (ACTIVE & OFFLINE)
+        // ==========================================
+        function simulateStep(dt, isOfflineCatchup = false) {
+            const wheelMult = getWheelMultiplier();
+
+            if (state.t4Champions > 0 && state.t4Timer > 0) {
+                state.t4Timer = Math.max(0, state.t4Timer - dt);
+                if (state.t4Timer === 0) {
+                    state.t4Champions = 0;
+                    if (!isOfflineCatchup) addLog("Your T4 Named Champion's frenzy subsides.");
+                }
+            }
+
+            if (state.activeAvatar && state.avatarTimer > 0) {
+                state.avatarTimer = Math.max(0, state.avatarTimer - dt);
+                if (state.avatarTimer === 0) {
+                    if (!isOfflineCatchup) addLog(`The Avatar of ${state.activeAvatar} dissolves back into the ether.`);
+                    state.activeAvatar = null;
+                }
+            }
+
+            if (!isOfflineCatchup) {
+                if (state.purgeActive) {
+                    state.purgeTimer -= dt;
+                    if (state.purgeTimer <= 0) {
+                        state.purgeActive = false;
+                        const lostThralls = Math.floor(state.unsoldThralls * 0.35);
+                        const lostGruel = Math.floor(state.gruel * 0.4);
+                        state.unsoldThralls = Math.max(0, state.unsoldThralls - lostThralls);
+                        state.gruel = Math.max(0, state.gruel - lostGruel);
+                        setVisible("purge-banner", false);
+                        addLog(`THE PURGE BREACHED YOUR GATES! Lost ${fmt(lostThralls)} penned thralls and ${fmt(lostGruel)} gruel!`);
+                    }
+                } else if (state.stage === 1 && state.totalThralls >= 150) {
+                    state.purgeCooldown -= dt;
+                    if (state.purgeCooldown <= 0) {
+                        triggerPurge();
+                    }
+                }
+            }
+
+            if (state.stage === 1) {
+                const rawWheelRate = (state.lesserWheels * 1.2 + state.greaterWheels * 15) * wheelMult;
+                let actualBroken = 0;
+
+                if (rawWheelRate > 0) {
+                    if (state.autoRestockGruel && state.gruel < 150 && state.funds >= state.gruelCost) {
+                        state.funds -= state.gruelCost;
+                        state.gruel += 1000;
+                        if (!isOfflineCatchup) addLog("Conscripted cooks restocked +1,000 Gruel.");
+                    }
+
+                    const gruelNeeded = rawWheelRate * dt * 0.5;
+                    if (state.gruel >= gruelNeeded) {
+                        state.gruel -= gruelNeeded;
+                        actualBroken = rawWheelRate * dt;
+                    } else if (state.gruel > 0) {
+                        const ratio = state.gruel / gruelNeeded;
+                        state.gruel = 0;
+                        actualBroken = rawWheelRate * dt * ratio;
+                        if (!isOfflineCatchup) addLog("WARNING: Gruel exhausted! Wheels of Pain have ground to a halt.");
+                    }
+                }
+
+                lastThrallsPerSec = dt > 0 ? (actualBroken / dt) : 0;
+                state.totalThralls += actualBroken;
+                state.unsoldThralls += actualBroken;
+
+                if (state.unsoldThralls > 0) {
+                    const salesRate = getSalesRate();
+                    const sold = Math.min(state.unsoldThralls, salesRate * dt);
+                    state.unsoldThralls -= sold;
+                    state.funds += sold * state.price;
+                }
+            } else if (state.stage === 2) {
+                if (state.covenUnlocked && state.bloodChannelLevel > 0) {
+                    state.covenTributes += state.bloodChannelLevel * 2.5 * getCromMultiplier() * dt;
+                }
+
+                const sliderRatio = state.doctrineSlider / 100;
+                const covenMult = 1 + state.covenTributes * 0.002;
+                const caravanMult = 1 + state.caravans * 0.12;
+                const sharedMult = wheelMult * covenMult * caravanMult;
+
+                let rate = 0;
+                if (state.stoneRemaining > 0) {
+                    const baseHarvest = (state.quarries * 18 + state.citadels * 260) * sharedMult;
+                    const stoneBurn = baseHarvest * 0.000018 * dt;
+                    state.stoneRemaining = Math.max(0, state.stoneRemaining - stoneBurn);
+                    rate = baseHarvest * (0.35 + sliderRatio * 0.95);
+                } else if (state.citadels > 0) {
+                    rate = (state.citadels * 65) * sharedMult * (0.35 + sliderRatio * 0.95);
+                }
+
+                lastThrallsPerSec = rate;
+                state.legions += rate * dt;
+                state.totalThralls += rate * dt;
+            } else if (state.stage === 3) {
+                if (state.covenUnlocked && state.bloodChannelLevel > 0) {
+                    state.covenTributes += state.bloodChannelLevel * 2.5 * getCromMultiplier() * dt;
+                }
+                const covenMult = 1 + Math.log10(state.covenTributes + 1) * 0.15;
+                const driftPenalty = state.driftAlert > 50 ? Math.max(0.35, 1 - (state.driftAlert - 50) / 100) : 1.0;
+                const rate = state.galleys * 15000 * wheelMult * covenMult * (1 + state.warlords * 0.04) * driftPenalty;
+                lastThrallsPerSec = rate;
+                state.totalThralls += rate * dt;
+
+                if (state.hyboriaConquered < 100) {
+                    const conquestGain = state.galleys * 0.0006 * wheelMult * covenMult * (1 + state.warlords * 0.02) * driftPenalty * dt;
+                    state.hyboriaConquered = Math.min(100, state.hyboriaConquered + conquestGain);
+                }
+
+                state.driftAlert = Math.min(100, Math.max(0, state.driftAlert + (state.galleys * 0.14 - state.warlords * 0.25) * dt));
+            }
+
+            if (state.commandUnlocked) {
+                const discCap = state.taskmasters * 1000;
+                const discRate = state.taskmasters * 4.5 * getCromMultiplier();
+                if (state.discipline < discCap) {
+                    state.discipline = Math.min(discCap, state.discipline + discRate * dt);
+                } else {
+                    const cunningRate = state.slavers * 3.8 * getCromMultiplier();
+                    state.cunning += cunningRate * dt;
+                }
+            }
+
+            if (state.ringUnlocked) {
+                for (let i = 0; i < state.sigilCount; i++) {
+                    if (state.sigilCharges[i] < 100) {
+                        state.sigilCharges[i] = Math.min(100, state.sigilCharges[i] + (14 + i * 1.5) * dt);
+                    }
+                }
+            }
+
+            if (state.treasuryUnlocked) {
+                updateTreasury(dt, isOfflineCatchup);
+            }
+
+            if (state.arenaUnlocked) {
+                updateArena(dt, isOfflineCatchup);
+            }
+        }
+
+        function triggerPurge() {
+            const factions = [
+                { name: "Darfari Cannibals", desc: "Darfari raiders swarm your outer palisades!" },
+                { name: "Black Hand Corsairs", desc: "Pirate captains from the Black Galleon strike your pens!" },
+                { name: "Relic Hunter Slavers", desc: "Mercenaries from Sepermeru attempt to reclaim your thralls!" },
+                { name: "Cimmerian Berserkers", desc: "Steel-clad northmen charge your Wheel platforms!" }
+            ];
+            const f = factions[Math.floor(Math.random() * factions.length)];
+            state.purgeActive = true;
+            state.purgeTimer = 22;
+            state.purgeMaxTimer = 22;
+            state.purgeGoldCost = Math.max(50, Math.floor(state.funds * 0.2));
+            state.purgeDiscCost = Math.max(120, Math.floor(state.taskmasters * 120));
+            state.purgeCooldown = 75 + Math.random() * 45;
+
+            setText("purge-title", `⚔️ PURGE: ${f.name.toUpperCase()}!`);
+            setText("purge-desc", f.desc);
+            setVisible("purge-banner", true);
+            playSfx("purge");
+            addLog(`WARNING: A Purge of ${f.name} attacks your stronghold!`);
+        }
+
+        function updateTreasury(dt, isOfflineCatchup = false) {
+            const risk = state.riskMode || $("risk-select").value || "med";
+            const tierMult = 1 + (state.vaultTier - 1) * 0.35;
+
+            if (state.vaultCash >= 10) {
+                const convert = state.vaultCash * Math.min(1, 0.22 * dt);
+                state.vaultCash -= convert;
+                state.vaultRelics += convert;
+            }
+
+            if (state.vaultRelics > 0) {
+                let rate = 0.008;
+                let vol = 0.002;
+                if (risk === "med") { rate = 0.022; vol = 0.014; }
+                if (risk === "high") { rate = 0.055; vol = 0.045; }
+
+                const drift = rate * tierMult * dt;
+                const noise = isOfflineCatchup ? 0 : (Math.random() - 0.46) * vol * Math.sqrt(dt);
+                const factor = Math.max(0.5, Math.exp(drift + noise));
+                state.vaultRelics = Math.max(0, state.vaultRelics * factor);
+            }
+        }
+
+        function updateArena(dt, isOfflineCatchup = false) {
+            if (!state.boutActive) {
+                if (state.autoBout && state.cunning >= state.boutCost) {
+                    startArenaBout(true);
+                }
+                return;
+            }
+
+            const stance = state.stanceMode || $("stance-select").value || "BERSERK";
+            let champDmg = 24;
+            let horrorDmg = 18;
+            if (stance === "BERSERK") { champDmg = 34; horrorDmg = 26; }
+            else if (stance === "PHALANX") { champDmg = 21; horrorDmg = 10; }
+            else if (stance === "AMBUSH") { champDmg = 30; horrorDmg = 18; }
+            else if (stance === "BLOODLUST") { champDmg = 36; horrorDmg = 25; }
+
+            state.horrorHp = Math.max(0, state.horrorHp - (champDmg + Math.random() * 14) * dt);
+            state.champHp = Math.max(0, state.champHp - (horrorDmg + Math.random() * 12) * dt);
+
+            if (state.horrorHp <= 0) {
+                state.boutActive = false;
+                const stanceRenownMult = stance === "BERSERK" ? 1.4 : (stance === "PHALANX" ? 0.9 : 1.0);
+                const renownGain = Math.floor((35 + state.vaultTier * 15) * stanceRenownMult * getCromMultiplier());
+                state.renown += renownGain;
+
+                let extraLoot = "";
+                if (stance === "AMBUSH") {
+                    const goldLoot = Math.floor((150 + state.funds * 0.03) * getCromMultiplier());
+                    state.funds += goldLoot;
+                    extraLoot = ` & looted ${fmtGold(goldLoot)} Gold`;
+                } else if (stance === "BLOODLUST") {
+                    const cunningLoot = Math.floor(350 * getCromMultiplier());
+                    state.cunning += cunningLoot;
+                    if (state.covenUnlocked) state.covenTributes += 15 * getCromMultiplier();
+                    extraLoot = ` & harvested +${fmt(cunningLoot)} Cunning`;
+                }
+
+                if (!isOfflineCatchup) {
+                    setText("pit-status-text", `Victory (${stance})! Slew Horror (+${fmt(renownGain)} Renown${extraLoot}).`);
+                    if (!state.autoBout) addLog(`Blood-Pit Victory (${stance})! Earned ${fmt(renownGain)} Renown${extraLoot}.`);
+                }
+            } else if (state.champHp <= 0) {
+                state.boutActive = false;
+                const consolation = Math.floor(8 * getCromMultiplier());
+                state.renown += consolation;
+                if (!isOfflineCatchup) {
+                    setText("pit-status-text", `Defeat in the sands... Salvaged +${fmt(consolation)} Renown.`);
+                }
+            }
+        }
+
+        function startArenaBout(silent = false) {
+            if (state.boutActive || state.cunning < state.boutCost) return;
+            state.cunning -= state.boutCost;
+            state.boutActive = true;
+            state.champHp = 100;
+            state.horrorHp = 100;
+            if (!silent) {
+                setText("pit-status-text", "Steel clashes against chitin in the blood-soaked sands!");
+                playSfx("wheel");
+            }
+        }
+
+        // ==========================================
+        // UI RENDERING LOOP
+        // ==========================================
+        function updateBulkRow(prefix, currency, baseCost, growth) {
+            const cost10 = calcBulkCost(baseCost, growth, 10);
+            const maxCount = calcMaxAffordable(currency, baseCost, growth);
+            setDisabled(`${prefix}-btn`, currency < baseCost);
+            setDisabled(`${prefix}-10-btn`, currency < cost10);
+            setDisabled(`${prefix}-max-btn`, maxCount < 1);
+            setText(`${prefix}-max-btn`, `Max Buy (${maxCount})`);
+        }
+
+        function renderUI() {
+            setText("total-thralls", fmt(state.totalThralls));
+            const rateUnit = state.stage === 1 ? "Thralls / sec" : (state.stage === 2 ? "Legions / sec" : "Conquest Force / sec");
+            setText("thralls-per-sec", `${fmt(lastThrallsPerSec)} ${rateUnit}`);
+
+            const roundedAngle = Math.round(state.wheelAngle);
+            if (roundedAngle !== _lastWheelAngle) {
+                _lastWheelAngle = roundedAngle;
+                const wheelSvg = $("wheel-svg");
+                if (wheelSvg) wheelSvg.style.transform = `rotate(${roundedAngle}deg)`;
+            }
+
+            if (state.stage === 1 || state.t4Champions > 0) {
+                setText("hero-status-prefix", "Active T4 Champion: ");
+                setText("t4-count-display", `${state.t4Champions} / 1`);
+            } else {
+                setText("hero-status-prefix", "Imperial Surge: ");
+                setText("t4-count-display", state.activeAvatar ? "5.0x Avatar" : `${getCromMultiplier().toFixed(2)}x Crom`);
+            }
+
+            if (state.stage === 1) {
+                if (!state.commandUnlocked) {
+                    setText("milestone-hint", "Goal: Forge 50 Broken Thralls to unlock Warlord Command");
+                } else if (!state.greaterWheelsUnlocked) {
+                    setText("milestone-hint", "Goal: Reach 1,200 Discipline for Greater Wheels of Pain");
+                } else {
+                    setText("milestone-hint", "Stage II Gate: 15K Discipline & 25K Cunning (Override Bracelets)");
+                }
+            } else if (state.stage === 2) {
+                if (state.stoneRemaining > 35) {
+                    setText("milestone-hint", `Stage III Gate: Harvest Exiled Stone below 35% (${state.stoneRemaining.toFixed(1)}% left)`);
+                } else {
+                    setText("milestone-hint", "Stage III Gate: 100K Cunning & 10K Renown (Shatter Ghost Fence)");
+                }
+            } else {
+                if (state.hyboriaConquered < 100) {
+                    setText("milestone-hint", "Final Goal: Conquer 100% of Hyboria to ascend Crom's Mountain");
+                } else {
+                    setText("milestone-hint", "Hyboria Conquered! Ascend to Crom's Mountain for a permanent Mark");
+                }
+            }
+
+            const hasT4 = state.t4Champions > 0 && state.t4Timer > 0;
+            setVisible("t4-timer-badge", hasT4);
+            if (hasT4) {
+                setText("t4-timer-text", `${state.t4Timer.toFixed(1)}s`);
+                setWidthPct("t4-timer-fill", (state.t4Timer / 10) * 100);
+            }
+
+            const hasAvatar = Boolean(state.activeAvatar && state.avatarTimer > 0);
+            setVisible("avatar-active-badge", hasAvatar);
+            if (hasAvatar) setText("avatar-active-badge", `Avatar of ${state.activeAvatar}: ${state.avatarTimer.toFixed(0)}s (5x)`);
+
+            if (state.cromMarks > 0) {
+                setText("crom-marks-badge", `Marks of Crom: ${state.cromMarks} (+${state.cromMarks * 25}%)`);
+            }
+
+            if (state.purgeActive) {
+                setText("purge-gold-cost", fmtGold(state.purgeGoldCost));
+                setText("purge-disc-cost", fmt(state.purgeDiscCost));
+                setDisabled("purge-defend-gold-btn", state.funds < state.purgeGoldCost);
+                setDisabled("purge-defend-disc-btn", state.discipline < state.purgeDiscCost);
+                setWidthPct("purge-timer-fill", (state.purgeTimer / state.purgeMaxTimer) * 100);
+            }
+
+            setText("wheel-speed-badge", `${getWheelMultiplier().toFixed(1)}x Speed`);
+
+            if (state.stage === 1) {
+                setText("funds-display", `${fmtGold(state.funds)} Gold Coins`);
+                setText("unsold-thralls", fmt(state.unsoldThralls));
+                setText("price-display", `${fmtGold(state.price)} ${state.price === 1 ? "Gold Coin" : "Gold Coins"}`);
+                setText("demand-display", `${getDemand()}%`);
+
+                const actualSalesPerSec = state.unsoldThralls > 0 ? Math.min(state.unsoldThralls * 10, getSalesRate()) : 0;
+                const estIncomePerSec = actualSalesPerSec * state.price;
+                setText("income-rate-display", `${fmtGold(estIncomePerSec)} Gold / sec`);
+
+                setText("criers-level", String(state.criersLevel));
+                setText("criers-cost", fmtGold(state.criersCost));
+                setDisabled("lower-price-btn", state.price <= 1);
+                setDisabled("buy-criers-btn", state.funds < state.criersCost);
+
+                setText("gruel-display", `${fmt(state.gruel)} Gruel`);
+                setText("gruel-cost", fmtGold(state.gruelCost));
+                setDisabled("buy-gruel-btn", state.funds < state.gruelCost);
+
+                const rawWheelRate = (state.lesserWheels * 1.2 + state.greaterWheels * 15) * getWheelMultiplier();
+                const gruelBurnRate = state.gruel > 0 ? (rawWheelRate * 0.5) : 0;
+                const gruelEl = $("gruel-display");
+                if (state.gruel <= 0 && rawWheelRate > 0) {
+                    setText("gruel-display", "0 Gruel (STARVING!)");
+                    if (gruelEl) gruelEl.classList.add("blood");
+                } else {
+                    const burnStr = gruelBurnRate > 0 ? ` (-${gruelBurnRate.toFixed(1)}/s)` : " (Idle)";
+                    setText("gruel-display", `${fmt(state.gruel)} Gruel${burnStr}`);
+                    if (gruelEl) gruelEl.classList.remove("blood");
+                }
+
+                setText("lesser-wheels-count", String(state.lesserWheels));
+                setText("lesser-wheel-cost", fmtGold(state.lesserWheelCost));
+                updateBulkRow("buy-lesser-wheel", state.funds, state.lesserWheelCost, 1.10);
+
+                if (state.greaterWheelsUnlocked) {
+                    setText("greater-wheels-count", String(state.greaterWheels));
+                    setText("greater-wheel-cost", fmtGold(state.greaterWheelCost));
+                    updateBulkRow("buy-greater-wheel", state.funds, state.greaterWheelCost, 1.15);
+                }
+            } else if (state.stage === 2) {
+                setText("stone-display", `${state.stoneRemaining.toFixed(2)}%`);
+                setText("legions-display", fmt(state.legions));
+                setText("quarry-count", String(state.quarries));
+                setText("quarry-cost", fmt(state.quarryCost));
+                updateBulkRow("buy-quarry", state.legions, state.quarryCost, 1.12);
+
+                setText("caravan-count", String(state.caravans));
+                setText("caravan-cost", fmt(state.caravanCost));
+                updateBulkRow("buy-caravan", state.legions, state.caravanCost, 1.15);
+
+                setText("citadel-count", String(state.citadels));
+                setText("citadel-cost", fmt(state.citadelCost));
+                updateBulkRow("buy-citadel", state.legions, state.citadelCost, 1.18);
+
+                const siegePct = Number(state.doctrineSlider) || 0;
+                setText("doctrine-split-display", `${100 - siegePct}% Conscription / ${siegePct}% Siege`);
+            } else if (state.stage === 3) {
+                setText("hyboria-pct", `${state.hyboriaConquered.toFixed(4)}%`);
+                setWidthPct("hyboria-bar", state.hyboriaConquered);
+                setText("galleys-display", fmt(state.galleys));
+                setText("warlords-display", fmt(state.warlords));
+                setText("drift-display", `${Math.floor(state.driftAlert)}%`);
+                setWidthPct("drift-bar", state.driftAlert);
+                setText("galley-cost", fmt(state.galleyCost));
+                setDisabled("build-galley-btn", state.totalThralls < state.galleyCost);
+                setVisible("ascension-box", state.hyboriaConquered >= 100);
+            }
+
+            if (state.commandUnlocked) {
+                const discCap = state.taskmasters * 1000;
+                setText("command-cap", `${state.taskmasters + state.slavers} Officers`);
+                setText("discipline-display", fmt(state.discipline));
+                setText("discipline-cap", fmt(discCap));
+                setText("cunning-display", fmt(state.cunning));
+                setText("taskmasters-count", String(state.taskmasters));
+                setText("slavers-count", String(state.slavers));
+
+                const tmCost = getOfficerCost(state.taskmasters);
+                const slCost = getOfficerCost(state.slavers);
+                const costUnit = state.stage === 1 ? "Gold" : "Legions";
+                const officerCurrency = state.stage === 1 ? state.funds : state.legions;
+                setText("taskmaster-cost", `${fmt(tmCost)} ${costUnit}`);
+                setText("slaver-cost", `${fmt(slCost)} ${costUnit}`);
+                setDisabled("add-taskmaster-btn", officerCurrency < tmCost);
+                setDisabled("add-slaver-btn", officerCurrency < slCost);
+
+                if (state.ringUnlocked) {
+                    let chargedCount = 0;
+                    for (let i = 0; i < 10; i++) {
+                        const isActive = i < state.sigilCount;
+                        const isCharged = isActive && state.sigilCharges[i] >= 100;
+                        if (isCharged) chargedCount++;
+                        const st = sigilStones[i];
+                        if (st) st.classList.toggle("charged", isCharged);
+                    }
+                    const discGain = chargedCount * 350 * getCromMultiplier();
+                    setText("ring-bonus-preview", `+${fmt(discGain)}`);
+                    setDisabled("channel-ring-btn", chargedCount === 0);
+                    setText("sigil-count", String(state.sigilCount));
+                    setText("sigil-cost", state.sigilCount >= 10 ? "MAX" : fmt(state.sigilCost));
+                    setDisabled("buy-sigil-btn", state.sigilCount >= 10 || state.cunning < state.sigilCost);
+                }
+
+                if (state.covenUnlocked) {
+                    setText("coven-tributes-display", fmt(state.covenTributes));
+                    setText("blood-channel-level", String(state.bloodChannelLevel));
+                    setText("blood-channel-cost", fmt(state.bloodChannelCost));
+                    setDisabled("upgrade-blood-channel-btn", state.cunning < state.bloodChannelCost);
+                }
+
+                if (state.altarsUnlocked) {
+                    const canSummon = state.renown >= 1500 && !state.activeAvatar;
+                    setDisabled("summon-set-btn", !canSummon);
+                    setDisabled("summon-yog-btn", !canSummon);
+                    setDisabled("summon-mitra-btn", !canSummon);
+                }
+            }
+
+            if (state.treasuryUnlocked) {
+                const totalVault = state.vaultCash + state.vaultRelics;
+                setText("vault-total", `${fmtGold(totalVault)} Gold`);
+                setText("vault-cash", `${fmtGold(state.vaultCash)} Gold`);
+                setText("vault-relics", `${fmtGold(state.vaultRelics)} Gold`);
+
+                const risk = state.riskMode || "med";
+                const baseRate = risk === "low" ? 0.008 : (risk === "high" ? 0.055 : 0.022);
+                const tierMult = 1 + (state.vaultTier - 1) * 0.35;
+                const estYield = state.vaultRelics * baseRate * tierMult;
+                setText("vault-yield-display", `+${fmtGold(estYield)} Gold / sec`);
+
+                setText("vault-tier", String(state.vaultTier));
+                setText("vault-upgrade-cost", fmt(state.vaultUpgradeCost));
+                setDisabled("deposit-btn", state.funds < 10);
+                setDisabled("withdraw-btn", totalVault < 1);
+                setDisabled("upgrade-vault-btn", state.renown < state.vaultUpgradeCost);
+            }
+
+            if (state.arenaUnlocked) {
+                setText("renown-display", `${fmt(state.renown)} Arena Renown`);
+                setText("bout-cost", fmt(state.boutCost));
+                setDisabled("run-bout-btn", state.boutActive || state.cunning < state.boutCost);
+                setText("champ-hp-text", `${Math.ceil(state.champHp)}%`);
+                setText("horror-hp-text", `${Math.ceil(state.horrorHp)}%`);
+                setWidthPct("champ-hp-bar", state.champHp);
+                setWidthPct("horror-hp-bar", state.horrorHp);
+                setDisabled("toggle-auto-bout-btn", !state.autoBoutUnlocked);
+                setText("toggle-auto-bout-btn", state.autoBoutUnlocked ? (state.autoBout ? "ON" : "OFF") : "LOCKED");
+            }
+
+            renderEdicts();
+        }
+
+        function renderEdicts() {
+            if (!state.commandUnlocked) return;
+            const list = $("edicts-list");
+            if (!list) return;
+
+            const available = EDICTS.filter(e => !state.completedEdicts.includes(e.id) && e.req());
+            setText("edicts-count", `${available.length} Available`);
+
+            const sig = available.map(e => `${e.id}:${e.canAfford() ? 1 : 0}`).join("|");
+            if (sig === lastEdictSignature) return;
+            lastEdictSignature = sig;
+
+            list.innerHTML = "";
+            if (available.length === 0) {
+                list.innerHTML = `<div style="font-size:0.84rem; color:var(--text-muted); font-style:italic; padding:6px;">No new edicts available right now. Expand your dominion to unlock more schemes.</div>`;
+                return;
+            }
+
+            const frag = document.createDocumentFragment();
+            available.forEach(edict => {
+                const affordable = edict.canAfford();
+                const card = document.createElement("div");
+                card.className = "edict-item";
+                card.innerHTML = `
+                    <div class="edict-header">
+                        <span class="edict-title">${edict.title}</span>
+                        <span class="edict-cost">${edict.costText}</span>
+                    </div>
+                    <div class="edict-desc">${edict.desc}</div>
+                    <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+                        <button class="action-btn mini" ${affordable ? "" : "disabled"}>Enact Edict</button>
+                    </div>
+                `;
+                const btn = card.querySelector("button");
+                btn.addEventListener("click", () => {
+                    if (edict.canAfford() && !state.completedEdicts.includes(edict.id)) {
+                        state.completedEdicts.push(edict.id);
+                        edict.buy();
+                        playSfx("edict");
+                        lastEdictSignature = "";
+                        renderUI();
+                    }
+                });
+                frag.appendChild(card);
+            });
+            list.appendChild(frag);
+        }
+
+        // ==========================================
+        // EVENT BINDINGS
+        // ==========================================
+        function bindBulkGroup(prefix, getCurrency, getCost, growth, onBuy) {
+            $(`${prefix}-btn`).addEventListener("click", () => {
+                const cost = getCost();
+                if (getCurrency() >= cost) onBuy(1, cost);
+            });
+            $(`${prefix}-10-btn`).addEventListener("click", () => {
+                const cost = calcBulkCost(getCost(), growth, 10);
+                if (getCurrency() >= cost) onBuy(10, cost);
+            });
+            $(`${prefix}-max-btn`).addEventListener("click", () => {
+                const base = getCost();
+                const count = calcMaxAffordable(getCurrency(), base, growth);
+                if (count >= 1) onBuy(count, calcBulkCost(base, growth, count));
+            });
+        }
+
+        function bindEvents() {
+            $("turn-wheel-btn").addEventListener("click", () => {
+                initAudio();
+                playSfx("wheel");
+                state.wheelAngle = (state.wheelAngle + 28) % 360;
+
+                if (state.stage === 1) {
+                    const hasRations = state.gruel >= 1;
+                    if (hasRations) state.gruel = Math.max(0, state.gruel - 1);
+                    const gain = Math.max(1, Math.floor((hasRations ? 1 : 1) * getWheelMultiplier()));
+                    state.totalThralls += gain;
+                    state.unsoldThralls += gain;
+
+                    if (state.t4Champions === 0 && Math.random() < 0.045) {
+                        state.t4Champions = 1;
+                        state.t4Timer = 10;
+                        addLog("LEGENDARY CAPTURE! A T4 Named Champion turns your Wheel (+25% output for 10s)!");
+                    }
+                } else if (state.stage === 2) {
+                    const gain = Math.max(25, Math.floor(25 * getWheelMultiplier()));
+                    state.legions += gain;
+                    state.totalThralls += gain;
+                } else if (state.stage === 3) {
+                    const gain = Math.max(5000, Math.floor(5000 * getWheelMultiplier()));
+                    state.totalThralls += gain;
+                    state.hyboriaConquered = Math.min(100, state.hyboriaConquered + 0.12 * getCromMultiplier());
+                    state.driftAlert = Math.max(0, state.driftAlert - 5);
+                }
+
+                renderUI();
+            });
+
+            $("lower-price-btn").addEventListener("click", () => {
+                if (state.price > 1) {
+                    state.price = Math.max(1, Math.floor(state.price - 1));
+                    renderUI();
+                }
+            });
+
+            $("raise-price-btn").addEventListener("click", () => {
+                state.price = Math.floor(state.price + 1);
+                renderUI();
+            });
+
+            $("buy-criers-btn").addEventListener("click", () => {
+                if (state.funds >= state.criersCost) {
+                    state.funds -= state.criersCost;
+                    state.criersLevel += 1;
+                    state.criersCost = Math.floor(state.criersCost * 1.65);
+                    playSfx("coin");
+                    addLog(`Hired Tavern Criers (Level ${state.criersLevel}) in Sepermeru!`);
+                    renderUI();
+                }
+            });
+
+            $("buy-gruel-btn").addEventListener("click", () => {
+                if (state.funds >= state.gruelCost) {
+                    state.funds -= state.gruelCost;
+                    state.gruel += 1000;
+                    state.gruelCost = Math.floor(state.gruelCost * 1.05);
+                    playSfx("coin");
+                    renderUI();
+                }
+            });
+
+            bindBulkGroup("buy-lesser-wheel", () => state.funds, () => state.lesserWheelCost, 1.10, (n, cost) => {
+                state.funds -= cost;
+                state.lesserWheels += n;
+                state.lesserWheelCost = Math.ceil(state.lesserWheelCost * Math.pow(1.10, n));
+                playSfx("coin");
+                renderUI();
+            });
+
+            bindBulkGroup("buy-greater-wheel", () => state.funds, () => state.greaterWheelCost, 1.15, (n, cost) => {
+                state.funds -= cost;
+                state.greaterWheels += n;
+                state.greaterWheelCost = Math.ceil(state.greaterWheelCost * Math.pow(1.15, n));
+                playSfx("coin");
+                renderUI();
+            });
+
+            bindBulkGroup("buy-quarry", () => state.legions, () => state.quarryCost, 1.12, (n, cost) => {
+                state.legions -= cost;
+                state.quarries += n;
+                state.quarryCost = Math.ceil(state.quarryCost * Math.pow(1.12, n));
+                playSfx("wheel");
+                renderUI();
+            });
+
+            bindBulkGroup("buy-caravan", () => state.legions, () => state.caravanCost, 1.15, (n, cost) => {
+                state.legions -= cost;
+                state.caravans += n;
+                state.caravanCost = Math.ceil(state.caravanCost * Math.pow(1.15, n));
+                playSfx("wheel");
+                renderUI();
+            });
+
+            bindBulkGroup("buy-citadel", () => state.legions, () => state.citadelCost, 1.18, (n, cost) => {
+                state.legions -= cost;
+                state.citadels += n;
+                state.citadelCost = Math.ceil(state.citadelCost * Math.pow(1.18, n));
+                playSfx("edict");
+                renderUI();
+            });
+
+            $("doctrine-slider").addEventListener("input", (e) => {
+                state.doctrineSlider = Number(e.target.value);
+                renderUI();
+            });
+
+            $("build-galley-btn").addEventListener("click", () => {
+                if (state.totalThralls >= state.galleyCost) {
+                    state.totalThralls -= state.galleyCost;
+                    state.galleys += 1;
+                    state.galleyCost = Math.ceil(state.galleyCost * 1.22);
+                    playSfx("edict");
+                    renderUI();
+                }
+            });
+
+            $("add-taskmaster-btn").addEventListener("click", () => {
+                const cost = getOfficerCost(state.taskmasters);
+                if (state.stage === 1) {
+                    if (state.funds < cost) return;
+                    state.funds -= cost;
+                } else {
+                    if (state.legions < cost) return;
+                    state.legions -= cost;
+                }
+                state.taskmasters += 1;
+                playSfx("coin");
+                renderUI();
+            });
+
+            $("add-slaver-btn").addEventListener("click", () => {
+                const cost = getOfficerCost(state.slavers);
+                if (state.stage === 1) {
+                    if (state.funds < cost) return;
+                    state.funds -= cost;
+                } else {
+                    if (state.legions < cost) return;
+                    state.legions -= cost;
+                }
+                state.slavers += 1;
+                playSfx("coin");
+                renderUI();
+            });
+
+            $("channel-ring-btn").addEventListener("click", () => {
+                let chargedCount = 0;
+                for (let i = 0; i < state.sigilCount; i++) {
+                    if (state.sigilCharges[i] >= 100) {
+                        chargedCount++;
+                        state.sigilCharges[i] = 0;
+                    }
+                }
+                if (chargedCount > 0) {
+                    const gain = chargedCount * 350 * getCromMultiplier();
+                    const discCap = state.taskmasters * 1000;
+                    state.discipline = Math.min(discCap, state.discipline + gain);
+                    playSfx("edict");
+                    addLog(`Channeled ${chargedCount} Serpent Ring sigils for +${fmt(gain)} Discipline!`);
+                    renderUI();
+                }
+            });
+
+            $("buy-sigil-btn").addEventListener("click", () => {
+                if (state.sigilCount < 10 && state.cunning >= state.sigilCost) {
+                    state.cunning -= state.sigilCost;
+                    state.sigilCount += 1;
+                    state.sigilCost = Math.floor(state.sigilCost * 1.85);
+                    playSfx("edict");
+                    renderUI();
+                }
+            });
+
+            $("upgrade-blood-channel-btn").addEventListener("click", () => {
+                if (state.cunning >= state.bloodChannelCost) {
+                    state.cunning -= state.bloodChannelCost;
+                    state.bloodChannelLevel += 1;
+                    state.bloodChannelCost = Math.floor(state.bloodChannelCost * 1.75);
+                    playSfx("edict");
+                    renderUI();
+                }
+            });
+
+            const summonAvatar = (name) => {
+                if (state.renown >= 1500 && !state.activeAvatar) {
+                    state.renown -= 1500;
+                    state.activeAvatar = name;
+                    state.avatarTimer = 30;
+                    playSfx("edict");
+                    addLog(`THE EARTH TREMBLES! The True Name Avatar of ${name} manifests (5x output for 30s)!`);
+                    renderUI();
+                }
+            };
+            $("summon-set-btn").addEventListener("click", () => summonAvatar("SET"));
+            $("summon-yog-btn").addEventListener("click", () => summonAvatar("YOG"));
+            $("summon-mitra-btn").addEventListener("click", () => summonAvatar("MITRA"));
+
+            $("deposit-btn").addEventListener("click", () => {
+                const wholeGold = Math.floor(state.funds);
+                if (wholeGold >= 10) {
+                    state.vaultCash += wholeGold;
+                    state.funds -= wholeGold;
+                    playSfx("coin");
+                    renderUI();
+                }
+            });
+
+            $("withdraw-btn").addEventListener("click", () => {
+                const total = Math.floor(state.vaultCash + state.vaultRelics);
+                if (total >= 1) {
+                    state.funds += total;
+                    state.vaultCash = 0;
+                    state.vaultRelics = 0;
+                    playSfx("coin");
+                    addLog(`Withdrew ${fmtGold(total)} Gold Coins from the Relic Hunter Treasury.`);
+                    renderUI();
+                }
+            });
+
+            $("upgrade-vault-btn").addEventListener("click", () => {
+                if (state.renown >= state.vaultUpgradeCost) {
+                    state.renown -= state.vaultUpgradeCost;
+                    state.vaultTier += 1;
+                    state.vaultUpgradeCost = Math.floor(state.vaultUpgradeCost * 2.1);
+                    playSfx("edict");
+                    renderUI();
+                }
+            });
+
+            $("risk-select").addEventListener("change", (e) => {
+                state.riskMode = e.target.value;
+                renderUI();
+            });
+
+            $("stance-select").addEventListener("change", (e) => {
+                state.stanceMode = e.target.value;
+            });
+
+            $("run-bout-btn").addEventListener("click", () => {
+                startArenaBout(false);
+                renderUI();
+            });
+
+            $("toggle-auto-bout-btn").addEventListener("click", () => {
+                if (!state.autoBoutUnlocked) return;
+                state.autoBout = !state.autoBout;
+                renderUI();
+            });
+
+            $("purge-defend-gold-btn").addEventListener("click", () => {
+                if (state.purgeActive && state.funds >= state.purgeGoldCost) {
+                    state.funds -= state.purgeGoldCost;
+                    state.purgeActive = false;
+                    setVisible("purge-banner", false);
+                    state.renown += 25;
+                    playSfx("coin");
+                    addLog("Hired Sepermeru mercenaries shattered the Purge vanguard (+25 Renown)!");
+                    renderUI();
+                }
+            });
+
+            $("purge-defend-disc-btn").addEventListener("click", () => {
+                if (state.purgeActive && state.discipline >= state.purgeDiscCost) {
+                    state.discipline -= state.purgeDiscCost;
+                    state.purgeActive = false;
+                    setVisible("purge-banner", false);
+                    state.t4Champions = 1;
+                    state.t4Timer = 10;
+                    playSfx("edict");
+                    addLog("Your Taskmasters crushed the Purge and captured their T4 War-Chief (+25% output for 10s)!");
+                    renderUI();
+                }
+            });
+
+            $("open-ascension-btn").addEventListener("click", () => setVisible("ascension-modal", true));
+            $("close-ascension-modal-btn").addEventListener("click", () => setVisible("ascension-modal", false));
+            $("confirm-ascension-btn").addEventListener("click", () => {
+                const nextMarks = state.cromMarks + 1;
+                state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                simulationAccumulator = 0;
+                state.cromMarks = nextMarks;
+                state.lastTick = Date.now();
+                lastEdictSignature = "";
+                setVisible("ascension-modal", false);
+                setVisible("purge-banner", false);
+                syncStageUI();
+                saveGame();
+                playSfx("edict");
+                addLog(`CROM LAUGHS FROM HIS MOUNTAIN! Reborn with ${nextMarks} Mark(s) of Crom (+${nextMarks * 25}% permanent power)!`);
+                renderUI();
+            });
+
+            $("mute-btn").addEventListener("click", () => {
+                soundEnabled = !soundEnabled;
+                setText("mute-btn", soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF");
+            });
+
+            $("save-btn").addEventListener("click", () => {
+                saveGame();
+                addLog("Imperial chronicle etched into permanent memory.");
+            });
+
+            $("export-import-btn").addEventListener("click", () => {
+                saveGame();
+                const jsonStr = JSON.stringify(state);
+                const encoded = btoa(encodeURIComponent(jsonStr).replace(/%([0-9A-F]{2})/g, (_, p1) => String.fromCharCode(parseInt(p1, 16))));
+                $("save-code-area").value = encoded;
+                setVisible("save-modal", true);
+            });
+
+            $("copy-save-code-btn").addEventListener("click", () => {
+                const area = $("save-code-area");
+                area.select();
+                const fallbackCopy = () => {
+                    try { document.execCommand("copy"); } catch (e) {}
+                    addLog("Save scroll cipher copied to clipboard!");
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(area.value).then(() => {
+                        addLog("Save scroll cipher copied to clipboard!");
+                    }).catch(fallbackCopy);
+                } else {
+                    fallbackCopy();
+                }
+            });
+
+            $("import-save-code-btn").addEventListener("click", () => {
+                try {
+                    const raw = $("save-code-area").value.trim();
+                    const binary = atob(raw);
+                    const pctEncoded = Array.from(binary, ch => "%" + ch.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+                    const decoded = decodeURIComponent(pctEncoded);
+                    const parsed = JSON.parse(decoded);
+                    const validated = normalizeSaveData(parsed);
+                    const previousSave = localStorage.getItem(SAVE_KEY);
+                    const previousState = state;
+                    const previousAccumulator = simulationAccumulator;
+                    try {
+                        localStorage.setItem(SAVE_KEY, JSON.stringify(validated));
+                        state = validated;
+                        simulationAccumulator = 0;
+                        if (!loadGame()) throw new Error("The imported save could not be loaded.");
+                    } catch (loadError) {
+                        state = previousState;
+                        simulationAccumulator = previousAccumulator;
+                        if (previousSave === null) localStorage.removeItem(SAVE_KEY);
+                        else localStorage.setItem(SAVE_KEY, previousSave);
+                        throw loadError;
+                    }
+                    syncStageUI();
+                    renderUI();
+                    setVisible("save-modal", false);
+                    addLog("Empire restored from ancient Save Scroll!");
+                } catch (e) {
+                    console.warn("Save Scroll import rejected; the previous save was retained.", e);
+                    addLog("ERROR: That runic save cipher is invalid or incompatible. Your previous save was kept.");
+                }
+            });
+
+            $("close-save-modal-btn").addEventListener("click", () => setVisible("save-modal", false));
+
+            let resetConfirmArmed = false;
+            let resetArmTimer = null;
+            $("reset-btn").addEventListener("click", () => {
+                if (!resetConfirmArmed) {
+                    resetConfirmArmed = true;
+                    setText("reset-btn", "Click Again to Wipe Save!");
+                    clearTimeout(resetArmTimer);
+                    resetArmTimer = setTimeout(() => {
+                        resetConfirmArmed = false;
+                        setText("reset-btn", "New Exile (Reset)");
+                    }, 4000);
+                    return;
+                }
+                clearTimeout(resetArmTimer);
+                localStorage.removeItem(SAVE_KEY);
+                state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                simulationAccumulator = 0;
+                state.lastTick = Date.now();
+                resetConfirmArmed = false;
+                lastEdictSignature = "";
+                setText("reset-btn", "New Exile (Reset)");
+                setVisible("purge-banner", false);
+                syncStageUI();
+                addLog("The slate is wiped clean. You awaken once more upon the Cross of the Broken River.");
+                renderUI();
+            });
+
+            document.addEventListener("keydown", (e) => {
+                const tag = document.activeElement ? document.activeElement.tagName : "";
+                if (tag === "TEXTAREA" || tag === "INPUT" || tag === "SELECT") return;
+                if (e.code === "Space" && document.activeElement !== $("turn-wheel-btn")) {
+                    e.preventDefault();
+                    $("turn-wheel-btn").click();
+                } else if (e.key && e.key.toLowerCase() === "c" && state.ringUnlocked && !$("channel-ring-btn").disabled) {
+                    $("channel-ring-btn").click();
+                }
+            });
+        }
+
+        // ==========================================
+        // SAVE / LOAD & OFFLINE CATCH-UP
+        // ==========================================
+        function normalizeSaveData(saved) {
+            if (!saved || typeof saved !== "object" || Array.isArray(saved)) {
+                throw new Error("Save data must be an object.");
+            }
+            if (!Number.isFinite(Number(saved.totalThralls)) || Number(saved.totalThralls) < 0) {
+                throw new Error("Save data is missing a valid progression value.");
+            }
+
+            const normalized = Object.assign({}, DEFAULT_STATE);
+            for (const key of Object.keys(DEFAULT_STATE)) {
+                if (!Object.prototype.hasOwnProperty.call(saved, key)) continue;
+                const fallback = DEFAULT_STATE[key];
+                const value = saved[key];
+                if (typeof fallback === "number") {
+                    const numeric = Number(value);
+                    normalized[key] = Number.isFinite(numeric) && numeric >= 0 ? numeric : fallback;
+                } else if (typeof fallback === "boolean") {
+                    normalized[key] = typeof value === "boolean" ? value : fallback;
+                } else if (typeof fallback === "string") {
+                    normalized[key] = typeof value === "string" ? value : fallback;
+                } else if (fallback === null) {
+                    normalized[key] = value === null || typeof value === "string" ? value : null;
+                } else if (Array.isArray(fallback)) {
+                    normalized[key] = Array.isArray(value) ? value.slice() : fallback.slice();
+                }
+            }
+
+            if (![1, 2, 3].includes(normalized.stage)) normalized.stage = 1;
+            normalized.price = Math.max(1, Math.floor(normalized.price));
+            normalized.sigilCount = Math.min(10, Math.max(1, Math.floor(normalized.sigilCount)));
+            normalized.stoneRemaining = Math.min(100, Math.max(0, normalized.stoneRemaining));
+            normalized.hyboriaConquered = Math.min(100, Math.max(0, normalized.hyboriaConquered));
+            normalized.doctrineSlider = Math.min(100, Math.max(0, normalized.doctrineSlider));
+            normalized.champHp = Math.min(100, Math.max(0, normalized.champHp));
+            normalized.horrorHp = Math.min(100, Math.max(0, normalized.horrorHp));
+            normalized.riskMode = ["low", "med", "high"].includes(normalized.riskMode) ? normalized.riskMode : "med";
+            normalized.stanceMode = ["BERSERK", "PHALANX", "AMBUSH", "BLOODLUST"].includes(normalized.stanceMode) ? normalized.stanceMode : "BERSERK";
+            normalized.sigilCharges = Array.from({ length: 10 }, (_, i) => {
+                const charge = Number(normalized.sigilCharges[i]);
+                return Number.isFinite(charge) ? Math.min(100, Math.max(0, charge)) : 0;
+            });
+            normalized.completedEdicts = normalized.completedEdicts.filter(item => typeof item === "string");
+            normalized.lastTick = Number.isFinite(Number(normalized.lastTick)) && Number(normalized.lastTick) > 0
+                ? Number(normalized.lastTick) : Date.now();
+            return normalized;
+        }
+
+        function saveGame() {
+            try {
+                state.lastTick = Date.now();
+                localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn("The Exiled Conqueror could not write its save.", e);
+            }
+        }
+
+        function loadGame() {
+            try {
+                const raw = localStorage.getItem(SAVE_KEY);
+                if (!raw) return false;
+                const saved = JSON.parse(raw);
+                state = normalizeSaveData(saved);
+
+                state.purgeActive = false;
+                setVisible("purge-banner", false);
+
+                if ($("doctrine-slider")) $("doctrine-slider").value = state.doctrineSlider;
+                if ($("risk-select")) $("risk-select").value = state.riskMode || "med";
+                if ($("stance-select")) $("stance-select").value = state.stanceMode || "BERSERK";
+
+                if (state.ringUnlocked) initRingSigils();
+                syncStageUI();
+
+                const now = Date.now();
+                const elapsedSec = Math.min(14400, Math.max(0, (now - (state.lastTick || now)) / 1000));
+                if (elapsedSec > 5) {
+                    const beforeThralls = state.totalThralls;
+                    const steps = Math.max(1, Math.ceil(elapsedSec));
+                    const stepDt = elapsedSec / steps;
+                    for (let i = 0; i < steps; i++) {
+                        simulateStep(stepDt, true);
+                    }
+                    const gained = state.totalThralls - beforeThralls;
+                    if (gained >= 1) {
+                        addLog(`While you walked the wastes (${Math.floor(elapsedSec)}s), your empire forged ${fmt(gained)} thralls!`);
+                    }
+                }
+                state.lastTick = now;
+                return true;
+            } catch (e) {
+                console.warn("The Exiled Conqueror could not load its save; starting with the current in-memory state.", e);
+                return false;
+            }
+        }
+
+        // ==========================================
+        // MAIN GAME LOOP
+        // ==========================================
+        let simulationAccumulator = 0;
+        const SIMULATION_STEP = 0.1;
+        const MAX_STEPS_PER_TICK = 50;
+
+        function gameTick() {
+            const now = Date.now();
+            const elapsed = Math.max(0, (now - state.lastTick) / 1000);
+            state.lastTick = now;
+            simulationAccumulator += elapsed;
+
+            let steps = 0;
+            while (simulationAccumulator >= SIMULATION_STEP && steps < MAX_STEPS_PER_TICK) {
+                simulateStep(SIMULATION_STEP, false);
+                simulationAccumulator -= SIMULATION_STEP;
+                steps++;
+            }
+
+            renderUI();
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            initRingSigils();
+            bindEvents();
+            loadGame();
+            lastEdictSignature = "";
+            renderUI();
+
+            setInterval(gameTick, 100);
+            setInterval(saveGame, 10000);
+
+            window.addEventListener("beforeunload", saveGame);
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden) saveGame();
+            });
+        });
+    </script>
+</body>
+</html>

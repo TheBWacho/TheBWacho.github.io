@@ -1,0 +1,2157 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conan Exiles Enhanced — INI Configuration Editor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#0b0c0e',
+              900: '#121418',
+              850: '#181b20',
+              800: '#20242b',
+              700: '#2d333d',
+            },
+            amberforge: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar for dark obsidian aesthetic */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121418;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2d333d;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3f4756;
+    }
+
+    /* Custom styling for synchronized range sliders */
+    input[type="range"].forge-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].forge-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #20242b;
+      border: 1px solid #2d333d;
+    }
+    input[type="range"].forge-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #f59e0b;
+      border: 2px solid #0b0c0e;
+      margin-top: -5px;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"].forge-slider::-webkit-slider-thumb:hover {
+      background: #fbbf24;
+      transform: scale(1.12);
+    }
+    input[type="range"].forge-slider::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #20242b;
+      border: 1px solid #2d333d;
+    }
+    input[type="range"].forge-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #f59e0b;
+      border: 2px solid #0b0c0e;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+    }
+
+    /* ========================================================================
+       THEME OVERRIDES: LIGHT MODE & HIGH-CONTRAST ACCESSIBILITY MODE
+       ======================================================================== */
+    html[data-theme="light"] body {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] .bg-obsidian-950 { background-color: #f8fafc !important; }
+    html[data-theme="light"] .bg-obsidian-900,
+    html[data-theme="light"] .bg-obsidian-900\/95 { background-color: #ffffff !important; }
+    html[data-theme="light"] .bg-obsidian-850,
+    html[data-theme="light"] .bg-obsidian-850\/90 { background-color: #f1f5f9 !important; }
+    html[data-theme="light"] .bg-obsidian-800 { background-color: #e2e8f0 !important; }
+    html[data-theme="light"] .hover\:bg-obsidian-800:hover,
+    html[data-theme="light"] .hover\:bg-obsidian-850\/40:hover { background-color: #e2e8f0 !important; }
+    html[data-theme="light"] .hover\:bg-obsidian-700:hover { background-color: #cbd5e1 !important; }
+    html[data-theme="light"] .border-obsidian-800,
+    html[data-theme="light"] .border-obsidian-800\/80,
+    html[data-theme="light"] .border-obsidian-700,
+    html[data-theme="light"] .border-obsidian-700\/80 { border-color: #cbd5e1 !important; }
+    html[data-theme="light"] .divide-obsidian-800\/80 > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0 !important; }
+    html[data-theme="light"] .text-white,
+    html[data-theme="light"] .text-slate-100 { color: #0f172a !important; }
+    html[data-theme="light"] .text-slate-200 { color: #1e293b !important; }
+    html[data-theme="light"] .text-slate-300 { color: #334155 !important; }
+    html[data-theme="light"] .text-slate-400 { color: #475569 !important; }
+    html[data-theme="light"] .text-slate-500 { color: #64748b !important; }
+    html[data-theme="light"] .text-amberforge-400 { color: #b45309 !important; }
+    html[data-theme="light"] .text-emerald-300 { color: #047857 !important; }
+    html[data-theme="light"] .text-sky-300,
+    html[data-theme="light"] .text-sky-400 { color: #0369a1 !important; }
+    html[data-theme="light"] .text-purple-300 { color: #6d28d9 !important; }
+    html[data-theme="light"] .text-rose-300 { color: #be123c !important; }
+    html[data-theme="light"] .bg-rose-950\/60 { background-color: #ffe4e6 !important; }
+    html[data-theme="light"] .border-rose-800\/60 { border-color: #fda4af !important; }
+    html[data-theme="light"] .file-tab.active {
+      background-color: #d97706 !important;
+      color: #ffffff !important;
+    }
+    html[data-theme="light"] .file-tab.active .badge-modified {
+      background-color: #ffffff !important;
+    }
+    html[data-theme="light"] input[type="range"].forge-slider::-webkit-slider-runnable-track {
+      background: #cbd5e1;
+      border-color: #94a3b8;
+    }
+    html[data-theme="light"] input[type="range"].forge-slider::-webkit-slider-thumb {
+      background: #d97706;
+      border-color: #ffffff;
+    }
+    html[data-theme="light"] ::-webkit-scrollbar-track { background: #f1f5f9; }
+    html[data-theme="light"] ::-webkit-scrollbar-thumb { background: #94a3b8; }
+
+    /* Accessibility Mode: Maximum Contrast, Bold Typography, Clear Borders */
+    html[data-theme="a11y"] {
+      font-size: 17px;
+    }
+    html[data-theme="a11y"] body {
+      background-color: #000000 !important;
+      color: #ffffff !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.01em;
+    }
+    html[data-theme="a11y"] * {
+      font-weight: 700 !important;
+    }
+    html[data-theme="a11y"] .bg-obsidian-950,
+    html[data-theme="a11y"] .bg-obsidian-900,
+    html[data-theme="a11y"] .bg-obsidian-900\/95,
+    html[data-theme="a11y"] .bg-obsidian-850,
+    html[data-theme="a11y"] .bg-obsidian-850\/90,
+    html[data-theme="a11y"] .bg-obsidian-800 {
+      background-color: #000000 !important;
+    }
+    html[data-theme="a11y"] .hover\:bg-obsidian-800:hover,
+    html[data-theme="a11y"] .hover\:bg-obsidian-850\/40:hover,
+    html[data-theme="a11y"] .hover\:bg-obsidian-700:hover {
+      background-color: #1a1a1a !important;
+    }
+    html[data-theme="a11y"] .border-obsidian-800,
+    html[data-theme="a11y"] .border-obsidian-800\/80,
+    html[data-theme="a11y"] .border-obsidian-700,
+    html[data-theme="a11y"] .border-obsidian-700\/80,
+    html[data-theme="a11y"] input,
+    html[data-theme="a11y"] select,
+    html[data-theme="a11y"] textarea,
+    html[data-theme="a11y"] button {
+      border-color: #ffffff !important;
+      border-width: 2px !important;
+    }
+    html[data-theme="a11y"] .divide-obsidian-800\/80 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #ffffff !important;
+    }
+    html[data-theme="a11y"] .text-white,
+    html[data-theme="a11y"] .text-slate-100,
+    html[data-theme="a11y"] .text-slate-200,
+    html[data-theme="a11y"] .text-slate-300,
+    html[data-theme="a11y"] .text-slate-400,
+    html[data-theme="a11y"] .text-slate-500 {
+      color: #ffffff !important;
+    }
+    html[data-theme="a11y"] .text-amberforge-400,
+    html[data-theme="a11y"] .text-amberforge-300 {
+      color: #ffff00 !important;
+    }
+    html[data-theme="a11y"] .text-emerald-300 {
+      color: #00ff66 !important;
+    }
+    html[data-theme="a11y"] .text-sky-300,
+    html[data-theme="a11y"] .text-sky-400 {
+      color: #00ffff !important;
+    }
+    html[data-theme="a11y"] .text-purple-300 {
+      color: #ff99ff !important;
+    }
+    html[data-theme="a11y"] .text-rose-300,
+    html[data-theme="a11y"] .text-rose-400 {
+      color: #ff6666 !important;
+    }
+    html[data-theme="a11y"] .file-tab.active,
+    html[data-theme="a11y"] #btnDownloadActive,
+    html[data-theme="a11y"] #btnModalConfirm {
+      background-color: #ffff00 !important;
+      color: #000000 !important;
+      border-color: #ffff00 !important;
+    }
+    html[data-theme="a11y"] .file-tab.active span {
+      color: #000000 !important;
+    }
+    html[data-theme="a11y"] input:focus,
+    html[data-theme="a11y"] select:focus,
+    html[data-theme="a11y"] textarea:focus,
+    html[data-theme="a11y"] button:focus {
+      outline: 3px solid #ffff00 !important;
+      outline-offset: 2px;
+    }
+    html[data-theme="a11y"] input[type="range"].forge-slider::-webkit-slider-runnable-track {
+      height: 8px;
+      background: #333333;
+      border: 2px solid #ffffff;
+    }
+    html[data-theme="a11y"] input[type="range"].forge-slider::-webkit-slider-thumb {
+      width: 18px;
+      height: 18px;
+      background: #ffff00;
+      border: 2px solid #000000;
+      margin-top: -7px;
+    }
+  </style>
+</head>
+<body class="bg-obsidian-950 text-slate-200 font-sans min-h-screen flex flex-col selection:bg-amberforge-500/30 selection:text-amberforge-400">
+
+  <!-- Top Navigation & Global Action Bar -->
+  <header class="sticky top-0 z-30 bg-obsidian-900/95 backdrop-blur border-b border-obsidian-700/80 px-4 py-3 shadow-lg">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <button id="btnOpenGuide" type="button" title="About INI Forge & How to Use" aria-label="About INI Forge and How to Use" class="w-10 h-10 rounded-xl bg-gradient-to-br from-amberforge-500 to-amber-700 hover:from-amberforge-400 hover:to-amber-600 flex items-center justify-center shadow-md shadow-amberforge-500/20 shrink-0 cursor-pointer transition transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-amberforge-400">
+          <svg class="w-6 h-6 text-obsidian-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </button>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-bold tracking-tight text-white">Conan Exiles Enhanced</h1>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amberforge-500/15 text-amberforge-400 border border-amberforge-500/30">INI Forge</span>
+          </div>
+          <p class="text-xs text-slate-400">Dedicated Server Config GUI • Saved/Config/WindowsServer</p>
+        </div>
+      </div>
+
+      <!-- Global Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Theme Mode Selector (Dark / Light / Accessibility) -->
+        <div class="inline-flex items-center rounded-xl bg-obsidian-950 p-1 border border-obsidian-700" role="group" aria-label="Color Theme Mode">
+          <button type="button" data-theme-btn="dark" class="theme-mode-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-amberforge-500 text-obsidian-950" title="Default Dark Obsidian Theme">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            <span>Dark</span>
+          </button>
+          <button type="button" data-theme-btn="light" class="theme-mode-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white" title="Clean Light Theme">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <span>Light</span>
+          </button>
+          <button type="button" data-theme-btn="a11y" class="theme-mode-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white" title="High-Contrast Bold Accessibility Theme">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span>Accessibility</span>
+          </button>
+        </div>
+
+        <!-- Upload / Import existing INI -->
+        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 border border-obsidian-700 transition">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          Import .ini
+          <input type="file" id="fileImportInput" accept=".ini,.txt" class="hidden" />
+        </label>
+
+        <!-- Load / Revert Current Tab to Default -->
+        <button id="btnRevertTab" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-obsidian-800 hover:bg-obsidian-700 text-amberforge-400 border border-obsidian-700 transition" title="Revert the currently selected INI file back to its clean default configuration">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+          </svg>
+          Revert Active File
+        </button>
+
+        <!-- Load / Revert ALL Files to Default -->
+        <button id="btnRevertAll" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-800/60 transition" title="Reset Engine.ini, Game.ini, ServerSettings.ini, and DedicatedServerLauncher.ini back to untouched defaults">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Load All Defaults
+        </button>
+
+        <!-- Download Active File -->
+        <button id="btnDownloadActive" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-amberforge-500 hover:bg-amberforge-400 text-obsidian-950 shadow-md shadow-amberforge-500/20 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Download <span id="downloadBtnFilename">ServerSettings.ini</span>
+        </button>
+
+        <!-- Download All 4 INI Files -->
+        <button id="btnDownloadAll" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 transition" title="Download ServerSettings.ini, Engine.ini, Game.ini, and DedicatedServerLauncher.ini together">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
+          </svg>
+          Download All (4)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Toast Banner -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-200">
+    <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-obsidian-800 border border-amberforge-500/40 shadow-2xl text-sm text-white">
+      <span id="toastIcon" class="w-2.5 h-2.5 rounded-full bg-amberforge-400"></span>
+      <span id="toastMessage">Settings updated</span>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Replaces alert/confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-obsidian-900 border border-obsidian-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 id="confirmTitle" class="text-base font-bold text-white mb-2">Revert to Default Settings?</h3>
+      <p id="confirmBody" class="text-sm text-slate-300 mb-6 leading-relaxed">
+        This will discard your custom changes and restore the untouched default configuration.
+      </p>
+      <div class="flex items-center justify-end gap-3">
+        <button id="btnModalCancel" type="button" class="px-4 py-2 rounded-lg text-xs font-medium bg-obsidian-800 hover:bg-obsidian-700 text-slate-300 border border-obsidian-700 transition">
+          Cancel
+        </button>
+        <button id="btnModalConfirm" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-amberforge-500 hover:bg-amberforge-400 text-obsidian-950 transition">
+          Confirm Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- About & How to Use Guide Modal -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="bg-obsidian-900 border border-obsidian-700 rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-obsidian-850 border-b border-obsidian-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amberforge-500 to-amber-700 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-obsidian-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h3 id="guideModalTitle" class="text-base font-bold text-white">About Conan Exiles Enhanced — INI Forge</h3>
+            <p class="text-xs text-slate-400">Visual Configuration Editor &amp; Live Vanilla Multiplier Calculator</p>
+          </div>
+        </div>
+        <button id="btnCloseGuideTop" type="button" aria-label="Close guide" class="p-1.5 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-slate-300 border border-obsidian-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div class="p-6 overflow-y-auto space-y-5 text-xs text-slate-300 leading-relaxed">
+        <div class="p-4 rounded-xl bg-obsidian-950 border border-obsidian-800">
+          <h4 class="text-sm font-bold text-amberforge-400 mb-1">What This Site Does</h4>
+          <p>
+            <strong class="text-white">INI Forge</strong> is a browser-based configuration editor built specifically for <strong class="text-white">Conan Exiles Enhanced</strong> dedicated servers. Instead of manually editing raw text files and risking syntax errors, you can visually tune <code class="text-amberforge-400">ServerSettings.ini</code>, <code class="text-amberforge-400">Engine.ini</code>, <code class="text-amberforge-400">Game.ini</code>, and <code class="text-amberforge-400">DedicatedServerLauncher.ini</code> with plain-English explanations, live vanilla multiplier comparisons, and instant file export.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="text-sm font-bold text-white mb-2.5">How to Use It — Step by Step</h4>
+          <ol class="space-y-3">
+            <li class="flex gap-3">
+              <span class="w-6 h-6 rounded-full bg-amberforge-500/20 text-amberforge-400 border border-amberforge-500/40 flex items-center justify-center font-bold shrink-0">1</span>
+              <div>
+                <p class="font-semibold text-white">Choose or Import Your Config Files</p>
+                <p class="text-slate-400 mt-0.5">Switch between <strong class="text-slate-200">ServerSettings.ini</strong>, <strong class="text-slate-200">Engine.ini</strong>, <strong class="text-slate-200">Game.ini</strong>, and <strong class="text-slate-200">DedicatedServerLauncher.ini</strong> using the file tabs, or click <strong class="text-sky-400">Import .ini</strong> in the top bar to load an existing file from your server (custom mod keys are preserved automatically).</p>
+              </div>
+            </li>
+            <li class="flex gap-3">
+              <span class="w-6 h-6 rounded-full bg-amberforge-500/20 text-amberforge-400 border border-amberforge-500/40 flex items-center justify-center font-bold shrink-0">2</span>
+              <div>
+                <p class="font-semibold text-white">Filter &amp; Adjust Values with Live Vanilla Feedback</p>
+                <p class="text-slate-400 mt-0.5">Use the <strong class="text-slate-200">Filter by Type</strong> dropdown or type keywords (like <code class="text-slate-200">night faster</code> or <code class="text-slate-200">thrall</code>) into the search bar. Drag sliders or type exact numbers—each multiplier displays a badge telling you whether your value is faster, slower, higher, or lower than vanilla defaults.</p>
+              </div>
+            </li>
+            <li class="flex gap-3">
+              <span class="w-6 h-6 rounded-full bg-amberforge-500/20 text-amberforge-400 border border-amberforge-500/40 flex items-center justify-center font-bold shrink-0">3</span>
+              <div>
+                <p class="font-semibold text-white">Revert Changes Anytime</p>
+                <p class="text-slate-400 mt-0.5">Modified settings are highlighted in amber with an individual <strong class="text-amberforge-400">Revert</strong> arrow next to the input. You can also reset an entire file with <strong class="text-slate-200">Revert Active File</strong> or reset everything with <strong class="text-rose-300">Load All Defaults</strong>.</p>
+              </div>
+            </li>
+            <li class="flex gap-3">
+              <span class="w-6 h-6 rounded-full bg-amberforge-500/20 text-amberforge-400 border border-amberforge-500/40 flex items-center justify-center font-bold shrink-0">4</span>
+              <div>
+                <p class="font-semibold text-white">Export &amp; Install on Your Server</p>
+                <p class="text-slate-400 mt-0.5">Inspect the live formatted output on the right, then click <strong class="text-amberforge-400">Download</strong> (or <strong class="text-emerald-300">Download All (4)</strong>). Stop your server, place the files into <code class="text-slate-200">ConanSandbox/Saved/Config/WindowsServer/</code>, and restart.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-obsidian-950 border border-obsidian-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="font-semibold text-white">Display Modes &amp; Auto-Save</p>
+            <p class="text-slate-400 mt-0.5">Your edits save automatically in your browser. Switch between <strong class="text-slate-200">Dark</strong>, <strong class="text-slate-200">Light</strong>, and high-contrast <strong class="text-slate-200">Accessibility</strong> modes anytime in the top bar.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-3.5 bg-obsidian-850 border-t border-obsidian-800 flex items-center justify-end">
+        <button id="btnCloseGuideBottom" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-amberforge-500 hover:bg-amberforge-400 text-obsidian-950 transition">
+          Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 flex flex-col gap-6">
+
+    <!-- File Tabs & Filter Bar -->
+    <div class="flex flex-col gap-3.5 bg-obsidian-900 p-4 rounded-2xl border border-obsidian-800">
+      
+      <!-- Row 1: File Selector Tabs -->
+      <div class="flex flex-wrap items-center gap-2" role="tablist">
+        <button data-file="ServerSettings.ini" class="file-tab active px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 bg-amberforge-500 text-obsidian-950 shadow">
+          <span>ServerSettings.ini</span>
+          <span class="badge-modified hidden w-2 h-2 rounded-full bg-obsidian-950" title="Modified from default"></span>
+        </button>
+        <button data-file="Engine.ini" class="file-tab px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 bg-obsidian-850 text-slate-300 hover:bg-obsidian-800">
+          <span>Engine.ini</span>
+          <span class="badge-modified hidden w-2 h-2 rounded-full bg-amberforge-400" title="Modified from default"></span>
+        </button>
+        <button data-file="Game.ini" class="file-tab px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 bg-obsidian-850 text-slate-300 hover:bg-obsidian-800">
+          <span>Game.ini</span>
+          <span class="badge-modified hidden w-2 h-2 rounded-full bg-amberforge-400" title="Modified from default"></span>
+        </button>
+        <button data-file="DedicatedServerLauncher.ini" class="file-tab px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 bg-obsidian-850 text-slate-300 hover:bg-obsidian-800">
+          <span>DedicatedServerLauncher.ini</span>
+          <span class="badge-modified hidden w-2 h-2 rounded-full bg-amberforge-400" title="Modified from default"></span>
+        </button>
+      </div>
+
+      <!-- Row 2: Filter by Type Dropdown -->
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="sectionHeaderSelect" class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">Filter by Type:</label>
+        <select id="sectionHeaderSelect" class="flex-1 sm:flex-initial sm:min-w-[290px] px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-medium text-slate-200 focus:outline-none focus:border-amberforge-500 transition">
+          <!-- Populated dynamically by JS -->
+        </select>
+        <button id="btnResetHeaderFilter" type="button" class="hidden px-2.5 py-2 rounded-xl text-xs font-medium bg-obsidian-800 hover:bg-obsidian-700 text-amberforge-400 border border-obsidian-700 transition">
+          Show All Types
+        </button>
+      </div>
+
+      <!-- Row 3: Word Filter Search Box -->
+      <div class="relative w-full">
+        <svg class="w-4 h-4 text-amberforge-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input id="searchInput" type="text" placeholder="Filter by words (e.g. night faster, thrall, purge)..." class="w-full pl-10 pr-8 py-2 rounded-xl bg-obsidian-950 border border-amberforge-500/40 text-xs font-medium text-slate-100 placeholder-slate-400 shadow-inner focus:outline-none focus:border-amberforge-400 focus:ring-2 focus:ring-amberforge-500/20 transition" />
+        <button id="btnClearSearch" type="button" title="Clear filter" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-0.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Row 4: Checkboxes -->
+      <div class="pt-2.5 border-t border-obsidian-800/80 flex flex-wrap items-center gap-2.5">
+        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs text-slate-300 cursor-pointer select-none">
+          <input id="toggleOnlyModified" type="checkbox" class="rounded border-obsidian-700 bg-obsidian-900 text-amberforge-500 focus:ring-0" />
+          <span>Modified Only</span>
+        </label>
+
+        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs text-slate-300 cursor-pointer select-none" title="Include ; section comment headers in generated output">
+          <input id="toggleIncludeComments" type="checkbox" checked class="rounded border-obsidian-700 bg-obsidian-900 text-amberforge-500 focus:ring-0" />
+          <span>Include Comments</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Split Workspace: Form Editor (Left) + Live INI Preview (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      
+      <!-- Left Column: Visual Controls -->
+      <div class="lg:col-span-7 flex flex-col gap-4" id="editorContainer">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Right Column: Live Formatted INI Preview -->
+      <div class="lg:col-span-5 lg:sticky lg:top-24 bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+        <div class="px-4 py-3 bg-obsidian-850 border-b border-obsidian-800 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="previewFileName" class="text-xs font-mono font-semibold text-slate-200">ServerSettings.ini</span>
+            <span id="modifiedCounterBadge" class="text-[11px] px-2 py-0.5 rounded-md bg-obsidian-800 text-slate-400 border border-obsidian-700">0 modified</span>
+          </div>
+          <button id="btnCopyIni" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 border border-obsidian-700 transition">
+            <svg class="w-3.5 h-3.5 text-amberforge-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Copy INI
+          </button>
+        </div>
+
+        <div class="p-4 bg-obsidian-950 overflow-auto max-h-[68vh]">
+          <pre id="iniCodePreview" class="text-xs font-mono leading-relaxed text-slate-300 whitespace-pre select-all"></pre>
+        </div>
+
+        <div class="px-4 py-2.5 bg-obsidian-900 border-t border-obsidian-800 text-[11px] text-slate-400 flex items-center justify-between">
+          <span>Target: <code class="text-slate-300">ConanSandbox/Saved/Config/WindowsServer/</code></span>
+          <span id="lineCountLabel">0 lines</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * DEFAULT CONFIGURATION SCHEMAS (EXACT BASELINE FROM USER SPECIFICATION)
+     * ============================================================================
+     */
+    const DEFAULT_SCHEMAS = {
+      "Engine.ini": {
+        groups: [
+          {
+            title: "ONLINE SUBSYSTEM & MULTIHOME",
+            section: "[OnlineSubsystem]",
+            fields: [
+              { key: "ServerName", label: "Server Name", type: "text", defaultValue: "", desc: "Public server name displayed in the server browser and direct connect queries." },
+              { key: "ServerPassword", label: "Server Password", type: "password", defaultValue: "", desc: "Password required for players to join the server (leave blank for public)." },
+              { key: "DedicatedServerLauncherMultihomeEnabled", label: "Multihome Enabled", type: "bool", defaultValue: "False", desc: "Binds the dedicated server to a specific network interface IP address." },
+              { key: "DedicatedServerLauncherMultihomeIP", label: "Multihome IP Address", type: "text", defaultValue: "", desc: "Specific local IPv4 address to bind to when Multihome is enabled." }
+            ]
+          },
+          {
+            title: "GAME CONNECTION PORT",
+            section: "[URL]",
+            fields: [
+              { key: "Port", label: "Game Port", type: "number", step: "1", defaultValue: "7777", compareMode: "none", desc: "Primary UDP game client connection port (Default: 7777)." }
+            ]
+          },
+          {
+            title: "STEAM SUBSYSTEM QUERY",
+            section: "[OnlineSubsystemSteam]",
+            fields: [
+              { key: "GameServerQueryPort", label: "Steam Query Port", type: "number", step: "1", defaultValue: "27015", compareMode: "none", desc: "UDP Steam master server browser query port (Default: 27015)." }
+            ]
+          },
+          {
+            title: "SERVER TICK RATE",
+            section: "[/Script/OnlineSubsystemUtils.IpNetDriver]",
+            fields: [
+              { key: "NetServerMaxTickRate", label: "Max Server Tick Rate (SFPS)", type: "number", step: "1", defaultValue: "30", compareMode: "speed", desc: "Target simulation ticks per second (Default: 30)." }
+            ]
+          }
+        ]
+      },
+
+      "Game.ini": {
+        groups: [
+          {
+            title: "PLAYER SLOTS",
+            section: "[/Script/Engine.GameSession]",
+            fields: [
+              { key: "MaxPlayers", label: "Max Players", type: "number", step: "1", defaultValue: "40", compareMode: "amount", desc: "Maximum concurrent players allowed on the server." }
+            ]
+          },
+          {
+            title: "REMOTE CONSOLE (RCON)",
+            section: "[RconPlugin]",
+            fields: [
+              { key: "RconEnabled", label: "Enable RCON", type: "bool", defaultValue: "False", desc: "Enables remote administrative console access." },
+              { key: "RconPort", label: "RCON Port", type: "number", step: "1", defaultValue: "25575", compareMode: "none", desc: "TCP port used by the RCON listener." },
+              { key: "RconPassword", label: "RCON Password", type: "password", defaultValue: "", desc: "Password required to authenticate RCON commands." },
+              { key: "RconMaxKarma", label: "RCON Max Karma", type: "number", step: "1", defaultValue: "60", compareMode: "amount", desc: "Maximum failed authentication karma points before an IP is temporarily banned." },
+              { key: "RconMessageMethod", label: "RCON Message Method", type: "number", step: "1", defaultValue: "0", compareMode: "none", desc: "Messaging transport mode used by RconPlugin (Default: 0)." }
+            ]
+          }
+        ]
+      },
+
+      "ServerSettings.ini": {
+        groups: [
+          {
+            title: "GENERAL & SECURITY",
+            section: "[ServerSettings]",
+            fields: [
+              { key: "AdminPassword", label: "Admin Password", type: "password", defaultValue: "", desc: "In-game password used with 'MakeMeAdmin' to unlock admin privileges." },
+              {
+                key: "serverRegion",
+                label: "Server Region",
+                type: "select",
+                options: [
+                  { label: "0 — Europe", value: "0" },
+                  { label: "1 — North America", value: "1" },
+                  { label: "2 — Asia", value: "2" },
+                  { label: "3 — Australia", value: "3" },
+                  { label: "4 — South America", value: "4" },
+                  { label: "5 — Japan", value: "5" }
+                ],
+                defaultValue: "0",
+                desc: "Geographic region filter for server browser listings."
+              },
+              { key: "IsBattlEyeEnabled", label: "BattlEye Anti-Cheat", type: "bool", defaultValue: "False", desc: "Requires clients to run BattlEye anti-cheat." },
+              { key: "IsVACEnabled", label: "VAC Enabled", type: "bool", defaultValue: "False", desc: "Enables Valve Anti-Cheat verification." },
+              { key: "PVPEnabled", label: "PVP Enabled", type: "bool", defaultValue: "False", desc: "Enables player-versus-player combat." },
+              {
+                key: "ServerCommunity",
+                label: "Server Community Style",
+                type: "select",
+                options: [
+                  { label: "0 — None / Unspecified", value: "0" },
+                  { label: "1 — Purist", value: "1" },
+                  { label: "2 — Relaxed", value: "2" },
+                  { label: "3 — Hardcore", value: "3" },
+                  { label: "4 — Roleplaying", value: "4" },
+                  { label: "5 — Experimental", value: "5" }
+                ],
+                defaultValue: "0",
+                desc: "Community filter tag shown in the server browser."
+              },
+              {
+                key: "MaxNudity",
+                label: "Max Nudity",
+                type: "select",
+                options: [
+                  { label: "0 — None", value: "0" },
+                  { label: "1 — Partial", value: "1" },
+                  { label: "2 — Full", value: "2" }
+                ],
+                defaultValue: "2",
+                desc: "Maximum nudity level permitted on the server."
+              },
+              { key: "clanMaxSize", label: "Max Clan Size", type: "number", step: "1", defaultValue: "10", compareMode: "amount", desc: "Maximum number of members allowed in a single clan." }
+            ]
+          },
+          {
+            title: "DEDICATED SERVER LAUNCHER — MODS & UPDATES",
+            section: "[ServerSettings]",
+            fields: [
+              { key: "DedicatedServerLauncherModEnabled", label: "Enable Mod Support", type: "bool", defaultValue: "True", desc: "Enables Steam Workshop mod loading and update checks in Dedicated Server Launcher." },
+              { key: "DedicatedServerLauncherModList", label: "Mod List (Workshop IDs / Paths)", type: "text", defaultValue: "", desc: "Comma-separated list of Steam Workshop mod IDs or .pak paths." },
+              {
+                key: "DedicatedServerLauncherAutoUpdateStrategy",
+                label: "Auto-Update Strategy",
+                type: "select",
+                options: [
+                  { label: "0 — Disabled", value: "0" },
+                  { label: "1 — Check & Restart on Update", value: "1" },
+                  { label: "2 — Check Only", value: "2" }
+                ],
+                defaultValue: "1",
+                desc: "Determines how the launcher handles game and mod updates."
+              },
+              { key: "DedicatedServerLauncherSteamCMDDisabled", label: "Disable SteamCMD", type: "bool", defaultValue: "False", desc: "Prevents the launcher from invoking SteamCMD for updates." },
+              { key: "DedicatedServerLauncherBackgroundCheckDelay", label: "Background Update Check Delay (sec)", type: "number", step: "60", defaultValue: "86700", compareMode: "duration", desc: "Interval in seconds between background update checks." },
+              { key: "DedicatedServerLauncherExtraCommandLineParameters", label: "Extra Command Line Parameters", type: "text", defaultValue: "", desc: "Additional startup flags passed to ConanSandboxServer.exe." }
+            ]
+          },
+          {
+            title: "DEDICATED SERVER LAUNCHER — RESTARTS & WARNINGS",
+            section: "[ServerSettings]",
+            fields: [
+              { key: "DedicatedServerLauncherStartIfNotRunningEnabled", label: "Auto-Start Server If Not Running", type: "bool", defaultValue: "False", desc: "Automatically restarts the server process if it crashes or closes unexpectedly." },
+              { key: "DedicatedServerLauncherAutoRestartEnabled", label: "Scheduled Auto-Restart Enabled", type: "bool", defaultValue: "False", desc: "Enables daily scheduled server restarts." },
+              { key: "DedicatedServerLauncherAutoRestartPerDay", label: "Auto-Restarts Per Day", type: "number", step: "1", defaultValue: "1", compareMode: "amount", desc: "Number of scheduled restarts executed per 24-hour period." },
+              { key: "DedicatedServerLauncherAutoRestartTime", label: "Auto-Restart Time (sec)", type: "number", step: "60", defaultValue: "108000", compareMode: "none", desc: "Scheduled restart timestamp offset in seconds." },
+              { key: "DedicatedServerLauncherAutoRestartMinimumUpTime", label: "Minimum Uptime Before Restart (sec)", type: "number", step: "60", defaultValue: "93600", compareMode: "duration", desc: "Minimum uptime in seconds required before a scheduled restart triggers." },
+              { key: "DedicatedServerLauncherAutoRestartWarningDelay1", label: "Restart Warning 1 Delay (sec)", type: "number", step: "60", defaultValue: "87000", compareMode: "none", desc: "Timestamp offset for the first pre-restart warning broadcast." },
+              { key: "DedicatedServerLauncherAutoRestartWarningMessage1", label: "Restart Warning 1 Message", type: "text", defaultValue: "\"\"", desc: "In-game broadcast message sent at Warning 1." },
+              { key: "DedicatedServerLauncherAutoRestartWarningDelay2", label: "Restart Warning 2 Delay (sec)", type: "number", step: "60", defaultValue: "86700", compareMode: "none", desc: "Timestamp offset for the second pre-restart warning broadcast." },
+              { key: "DedicatedServerLauncherAutoRestartWarningMessage2", label: "Restart Warning 2 Message", type: "text", defaultValue: "\"\"", desc: "In-game broadcast message sent at Warning 2." },
+              { key: "DedicatedServerLauncherAutoRestartWarningDelay3", label: "Restart Warning 3 Delay (sec)", type: "number", step: "60", defaultValue: "86520", compareMode: "none", desc: "Timestamp offset for the final pre-restart warning broadcast." },
+              { key: "DedicatedServerLauncherAutoRestartWarningMessage3", label: "Restart Warning 3 Message", type: "text", defaultValue: "\"\"", desc: "In-game broadcast message sent at Warning 3." },
+              { key: "DedicatedServerLauncherServerReadyMessage", label: "Server Ready Message", type: "text", defaultValue: "\"\"", desc: "Message sent when the server finishes booting and is joinable." },
+              { key: "DedicatedServerLauncherServerRestartedMessage", label: "Server Restarted Message", type: "text", defaultValue: "\"\"", desc: "Message sent when a server restart is initiated." },
+              { key: "DedicatedServerLauncherServerShutdownMessage", label: "Server Shutdown Message", type: "text", defaultValue: "\"\"", desc: "Message sent when the server is shutting down." }
+            ]
+          },
+          {
+            title: "DEDICATED SERVER LAUNCHER — BACKUPS, CPU & DISCORD",
+            section: "[ServerSettings]",
+            fields: [
+              { key: "DedicatedServerLauncherBackupEnabled", label: "Enable Automatic Backups", type: "bool", defaultValue: "False", desc: "Automatically backs up game.db and config files on restart." },
+              { key: "DedicatedServerLauncherBackupPath", label: "Backup Folder Path", type: "text", defaultValue: "", desc: "Custom directory path for server database backups." },
+              { key: "DedicatedServerLauncherBackupTrimmingEnabled", label: "Enable Backup Trimming", type: "bool", defaultValue: "False", desc: "Automatically deletes older backups beyond the retention limit." },
+              { key: "DedicatedServerLauncherBackupTrimmingLimit", label: "Backup Retention Limit", type: "number", step: "1", defaultValue: "7", compareMode: "amount", desc: "Maximum number of backup archives to keep." },
+              { key: "DedicatedServerLauncherScriptExecute", label: "External Script Execution Mode", type: "number", step: "1", defaultValue: "0", compareMode: "none", desc: "Controls when external post-backup/restart scripts run (0 = Disabled)." },
+              { key: "DedicatedServerLauncherScriptPath", label: "External Script Path", type: "text", defaultValue: "", desc: "Path to a batch or PowerShell script executed by the launcher." },
+              { key: "DedicatedServerLauncherUseAllAvailableCores", label: "Use All Available CPU Cores", type: "bool", defaultValue: "False", desc: "Overrides CPU affinity mask to allow the server to use all logical cores." },
+              { key: "DedicatedServerLauncherServerAffinityMask", label: "CPU Affinity Mask", type: "text", defaultValue: "18446744073709551615", desc: "64-bit bitmask defining allowed CPU cores (18446744073709551615 = all cores)." },
+              {
+                key: "DedicatedServerLauncherProcessPriority",
+                label: "Windows Process Priority",
+                type: "select",
+                options: [
+                  { label: "0 — Idle", value: "0" },
+                  { label: "1 — Below Normal", value: "1" },
+                  { label: "2 — Normal", value: "2" },
+                  { label: "3 — Above Normal", value: "3" },
+                  { label: "4 — High", value: "4" },
+                  { label: "5 — Realtime", value: "5" }
+                ],
+                defaultValue: "3",
+                desc: "Windows CPU scheduling priority class for ConanSandboxServer.exe."
+              },
+              { key: "DedicatedServerLauncherDiscordEnabled", label: "Enable Discord Webhook Notifications", type: "bool", defaultValue: "False", desc: "Posts server status and restart messages to Discord." },
+              { key: "DedicatedServerLauncherDiscordTimeStampsEnabled", label: "Include Timestamps in Discord", type: "bool", defaultValue: "False", desc: "Prepends timestamps to Discord webhook messages." },
+              { key: "DedicatedServerLauncherDiscordWebHooks", label: "Discord Webhook URL", type: "text", defaultValue: "\"\"", desc: "Discord channel webhook URL for server notifications." },
+              { key: "DedicatedServerLauncherDiscordUsername", label: "Discord Bot Username", type: "text", defaultValue: "\"\"", desc: "Custom display name used by the Discord webhook bot." }
+            ]
+          },
+          {
+            title: "PLAYER SURVIVAL & DEATH",
+            section: "[ServerSettings]",
+            fields: [
+              { key: "LogoutCharactersRemainInTheWorld", label: "Bodies Remain on Logout", type: "bool", defaultValue: "True", desc: "If True, unconscious player bodies remain in the world after logging off." },
+              { key: "DropEquipmentOnDeath", label: "Drop Equipment on Death", type: "bool", defaultValue: "True", desc: "If True, players drop inventory items on death." },
+              { key: "EverybodyCanLootCorpse", label: "Everybody Can Loot Corpse", type: "bool", defaultValue: "False", desc: "Allows any player to loot another player's corpse." }
+            ]
+          },
+          {
+            title: "TIME & ENVIRONMENT",
+            section: "[ServerSettings]",
+            fields: [
+              { key: "DayCycleSpeedScale", label: "Day Cycle Speed Scale", type: "float", defaultValue: "1.000000", compareMode: "speed", desc: "Overall speed of the entire 24-hour day/night cycle. Higher = full days pass faster; Lower (e.g., 0.5) = days and nights last longer." },
+              { key: "DayTimeSpeedScale", label: "Day Time Speed Scale", type: "float", defaultValue: "1.000000", compareMode: "speed", desc: "Speed of daytime hours specifically. Higher = shorter days (sun moves faster); Lower (e.g., 0.5) = longer daytime." },
+              { key: "NightTimeSpeedScale", label: "Night Time Speed Scale", type: "float", defaultValue: "1.000000", compareMode: "speed", desc: "Speed of nighttime hours specifically. Higher (e.g., 2.0) = nights pass faster/shorter; Lower (e.g., 0.5) = nights last longer." },
+              { key: "DawnDuskSpeedScale", label: "Dawn/Dusk Speed Scale", type: "float", defaultValue: "1.000000", compareMode: "speed", desc: "Speed of sunrise and sunset transitions. Higher = dawn and dusk pass faster; Lower = longer twilight periods." },
+              { key: "EnableSandStorm", label: "Enable Sandstorm", type: "bool", defaultValue: "True", desc: "Toggles periodic sandstorms across the Exiled Lands." }
+            ]
+          },
+          {
+            title: "PLAYER VITALS, MOVEMENT & STAMINA",
+            section: "[ServerSettings]",
+            fields: [
+              { key: "PlayerHealthMultiplier", label: "Player Health Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales maximum player health. Higher = more HP; Lower = less HP." },
+              { key: "PlayerHealthRegenSpeedScale", label: "Player Health Regen Scale", type: "float", defaultValue: "1.000000", compareMode: "speed", desc: "Scales passive player health regeneration. Higher = heals faster; Lower = heals slower (0 = no passive regen)." },
+              { key: "PlayerStaminaMultiplier", label: "Player Stamina Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales maximum player stamina pool. Higher = larger stamina bar; Lower = smaller stamina bar." },
+              { key: "PlayerStaminaRegenSpeedScale", label: "Player Stamina Regen Scale", type: "float", defaultValue: "1.000000", compareMode: "speed", desc: "Scales player stamina recovery speed. Higher = stamina refills faster; Lower = refills slower." },
+              { key: "PlayerStaminaCostMultiplier", label: "Player Stamina Cost Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales stamina drained by attacks, dodging, and climbing. Higher = drains stamina faster; Lower (e.g., 0.5) = actions cost less stamina." },
+              { key: "PlayerStaminaCostSprintMultiplier", label: "Sprint Stamina Cost Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales stamina drained while sprinting. Higher = drains stamina faster when running; Lower = sprint longer before tiring." },
+              { key: "StaminaOnConsume", label: "Stamina On Consume", type: "float", defaultValue: "0.100000", compareMode: "amount", desc: "Instant stamina gain/adjustment when consuming food or drink. Higher = larger stamina boost." },
+              { key: "PlayerMovementSpeedScale", label: "Player Movement Speed Scale", type: "float", defaultValue: "1.000000", compareMode: "speed", desc: "Scales base walking and jogging speed. Higher = move faster; Lower = move slower." },
+              { key: "PlayerSprintSpeedScale", label: "Player Sprint Speed Scale", type: "float", defaultValue: "1.000000", compareMode: "speed", desc: "Scales player sprinting speed. Higher = sprint faster; Lower = sprint slower." },
+              { key: "PlayerEncumbranceMultiplier", label: "Player Encumbrance Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales carry weight capacity. Higher = carry more weight before encumbered; Lower = carry less." },
+              { key: "PlayerEncumbrancePenaltyMultiplier", label: "Encumbrance Penalty Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales slowdown and stamina penalties when over-encumbered. Higher = harsher penalties; Lower (e.g., 0.0) = reduced or no penalty." }
+            ]
+          },
+          {
+            title: "HUNGER & THIRST",
+            section: "[ServerSettings]",
+            fields: [
+              { key: "PlayerFoodMultiplier", label: "Player Food Multiplier", type: "float", defaultValue: "1.000000", compareMode: "drain", desc: "Global multiplier for player hunger drain. Higher = get hungry faster (need to eat more often); Lower = stay full longer." },
+              { key: "PlayerWaterMultiplier", label: "Player Water Multiplier", type: "float", defaultValue: "1.000000", compareMode: "drain", desc: "Global multiplier for player thirst drain. Higher = get thirsty faster (need to drink more often); Lower = stay hydrated longer." },
+              { key: "PlayerIdleHungerMultiplier", label: "Idle Hunger Multiplier", type: "float", defaultValue: "1.000000", compareMode: "drain", desc: "Hunger drain rate while standing still. Higher = get hungry faster while idle; Lower = slower hunger drain." },
+              { key: "PlayerActiveHungerMultiplier", label: "Active Hunger Multiplier", type: "float", defaultValue: "1.000000", compareMode: "drain", desc: "Hunger drain rate while moving or fighting. Higher = get hungry faster during activity; Lower = slower hunger drain." },
+              { key: "PlayerOfflineHungerMultiplier", label: "Offline Hunger Multiplier", type: "float", defaultValue: "0.000000", compareMode: "drain", desc: "Hunger drain rate while logged off. Higher = characters get hungry while offline; 0.0 = no hunger loss offline." },
+              { key: "PlayerIdleThirstMultiplier", label: "Idle Thirst Multiplier", type: "float", defaultValue: "1.000000", compareMode: "drain", desc: "Thirst drain rate while standing still. Higher = get thirsty faster while idle; Lower = slower thirst drain." },
+              { key: "PlayerActiveThirstMultiplier", label: "Active Thirst Multiplier", type: "float", defaultValue: "1.000000", compareMode: "drain", desc: "Thirst drain rate while moving or fighting. Higher = get thirsty faster during activity; Lower = slower thirst drain." },
+              { key: "PlayerOfflineThirstMultiplier", label: "Offline Thirst Multiplier", type: "float", defaultValue: "0.000000", compareMode: "drain", desc: "Thirst drain rate while logged off. Higher = characters get thirsty while offline; 0.0 = no thirst loss offline." }
+            ]
+          },
+          {
+            title: "COMBAT, NPCS & THRALLS",
+            section: "[ServerSettings]",
+            fields: [
+              { key: "PlayerDamageMultiplier", label: "Player Damage Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales outgoing damage dealt by players. Higher = players hit harder; Lower = players deal less damage." },
+              { key: "PlayerDamageTakenMultiplier", label: "Player Damage Taken Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales incoming damage taken by players. Higher = players take more damage (easier to die); Lower = players are tankier." },
+              { key: "NPCHealthMultiplier", label: "NPC Health Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales maximum health of wild NPCs and bosses. Higher = enemies are spongier; Lower = enemies die faster." },
+              { key: "NPCDamageMultiplier", label: "NPC Damage Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales damage dealt by wild NPCs. Higher = enemies hit harder; Lower = enemies deal less damage." },
+              { key: "NPCDamageTakenMultiplier", label: "NPC Damage Taken Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales damage received by wild NPCs. Higher = NPCs take more damage; Lower = NPCs resist more damage." },
+              { key: "NPCRespawnMultiplier", label: "NPC Respawn Multiplier", type: "float", defaultValue: "1.000000", compareMode: "inverseSpeed", desc: "Scales respawn timer for wild NPCs. Higher = NPCs take longer to respawn; Lower (e.g., 0.5) = NPCs respawn faster." },
+              { key: "MinionDamageMultiplier", label: "Thrall/Pet Damage Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales damage dealt by player-owned thralls and pets. Higher = stronger followers; Lower = weaker followers." },
+              { key: "MinionDamageTakenMultiplier", label: "Thrall/Pet Damage Taken", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales damage taken by player-owned thralls and pets. Higher = followers die easier; Lower = followers are tankier." },
+              { key: "MaxAggroRange", label: "Max Aggro Range", type: "float", defaultValue: "9000.000000", compareMode: "amount", desc: "Maximum leash/pursuit distance in Unreal units. Higher = enemies chase you farther before resetting; Lower = enemies give up sooner." },
+              { key: "UnconsciousTimeSeconds", label: "Unconscious Duration (sec)", type: "float", defaultValue: "600.000000", compareMode: "duration", desc: "Seconds knocked-out NPCs stay unconscious before waking up. Higher = more time to drag thralls home; Lower = wake up sooner." },
+              { key: "ConciousnessDamageMultiplier", label: "Concussive Damage Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales truncheon/blunt knockout damage. Higher = knock out thralls faster; Lower = takes more hits to knock out." }
+            ]
+          },
+          {
+            title: "XP & PROGRESSION",
+            section: "[ServerSettings]",
+            fields: [
+              { key: "PlayerXPRateMultiplier", label: "Global XP Rate Multiplier", type: "float", defaultValue: "1.000000", compareMode: "speed", desc: "Overall multiplier for all experience gains. Higher = level up faster; Lower = slower leveling." },
+              { key: "PlayerXPKillMultiplier", label: "Kill XP Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Multiplier for XP earned from kills. Higher = more XP per kill; Lower = less XP per kill." },
+              { key: "PlayerXPHarvestMultiplier", label: "Harvest XP Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Multiplier for XP earned from gathering resources. Higher = more XP from harvesting; Lower = less XP." },
+              { key: "PlayerXPCraftMultiplier", label: "Craft XP Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Multiplier for XP earned from crafting. Higher = more XP from crafting; Lower = less XP." },
+              { key: "PlayerXPTimeMultiplier", label: "Passive Time XP Multiplier", type: "float", defaultValue: "1.000000", compareMode: "speed", desc: "Multiplier for passive XP gained over time. Higher = faster passive XP; Lower = slower passive XP." }
+            ]
+          },
+          {
+            title: "HARVESTING, CRAFTING & ITEM DECAY",
+            section: "[ServerSettings]",
+            fields: [
+              { key: "HarvestAmountMultiplier", label: "Harvest Amount Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales resources gained per swing/gather. Higher (e.g., 2.0) = double resources; Lower = fewer resources." },
+              { key: "ResourceRespawnSpeedMultiplier", label: "Resource Respawn Speed", type: "float", defaultValue: "1.000000", compareMode: "speed", desc: "Scales how quickly harvested trees, rocks, and nodes grow back. Higher = nodes respawn faster; Lower = take longer to respawn." },
+              { key: "CraftingCostMultiplier", label: "Crafting Cost Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales material requirements for recipes. Higher = items cost more materials; Lower (e.g., 0.5) = items cost fewer materials." },
+              { key: "CraftingTimeMultiplier", label: "Crafting Time Multiplier", type: "float", defaultValue: "1.000000", compareMode: "inverseSpeed", desc: "Scales time needed to craft items. Higher = crafting takes longer; Lower (e.g., 0.5) = craft items faster." },
+              { key: "ItemConvertionMultiplier", label: "Station Conversion Multiplier", type: "float", defaultValue: "1.000000", compareMode: "inverseSpeed", desc: "Scales smelting, tanning, and station processing time. Higher = stations take longer; Lower (e.g., 0.5) = smelt/process faster." },
+              { key: "FuelBurnTimeMultiplier", label: "Fuel Burn Time Multiplier", type: "float", defaultValue: "1.000000", compareMode: "duration", desc: "Scales how long fuel burns in furnaces and campfires. Higher = fuel lasts longer; Lower = fuel burns out faster." },
+              { key: "DurabilityMultiplier", label: "Durability Loss Multiplier", type: "float", defaultValue: "1.000000", compareMode: "inverseDuration", desc: "Scales weapon, tool, and armor wear per use. Higher = gear breaks faster; Lower (e.g., 0.5) = durability lasts longer (0 = unbreakable)." },
+              { key: "ItemSpoilRateScale", label: "Item Spoil Rate Scale", type: "float", defaultValue: "1.000000", compareMode: "drain", desc: "Scales how fast perishable food rots. Higher = food spoils faster; Lower (e.g., 0.5) = food stays fresh longer." },
+              { key: "ThrallConversionMultiplier", label: "Wheel of Pain Time Multiplier", type: "float", defaultValue: "1.000000", compareMode: "inverseSpeed", desc: "Scales thrall breaking duration on the Wheel of Pain. Higher = takes longer to break thralls; Lower (e.g., 0.5) = break thralls faster." },
+              { key: "ThrallCraftingTimeMultiplier", label: "Thrall Crafting Time Multiplier", type: "float", defaultValue: "1.000000", compareMode: "inverseSpeed", desc: "Scales crafting speed when artisan thralls are assigned. Higher = slower crafting; Lower (e.g., 0.5) = faster thrall crafting." },
+              { key: "ThrallExclusionRadius", label: "Thrall Exclusion Radius", type: "float", defaultValue: "500.000000", compareMode: "amount", desc: "Minimum placement distance between guard thralls/pets. Higher = must space thralls farther apart; Lower = can place thralls closer together." },
+              { key: "AnimalPenCraftingTimeMultiplier", label: "Animal Pen Time Multiplier", type: "float", defaultValue: "1.000000", compareMode: "inverseSpeed", desc: "Scales pet taming time in animal pens. Higher = taming takes longer; Lower (e.g., 0.5) = tame pets faster." }
+            ]
+          },
+          {
+            title: "BUILDING, DECAY & RAIDING",
+            section: "[ServerSettings]",
+            fields: [
+              { key: "AllowBuilding", label: "Allow Building", type: "bool", defaultValue: "True", desc: "Master toggle allowing players to place building pieces." },
+              { key: "LandClaimRadiusMultiplier", label: "Land Claim Radius Multiplier", type: "float", defaultValue: "1.000000", compareMode: "amount", desc: "Scales anti-build zone around structures. Higher = blocks enemy building and resource spawns farther away; Lower = smaller claim radius." },
+              { key: "DisableBuildingAbandonment", label: "Disable Building Decay", type: "bool", defaultValue: "False", desc: "If True, structures never decay or despawn from player inactivity." },
+              { key: "BuildingDecayTimeMultiplier", label: "Building Decay Time Multiplier", type: "float", defaultValue: "1.000000", compareMode: "duration", desc: "Scales how long abandoned bases last before decaying. Higher = buildings last longer before decaying; Lower = buildings decay faster." },
+              { key: "CanDamagePlayerOwnedStructures", label: "Building Damage Enabled", type: "bool", defaultValue: "False", desc: "Allows players to damage player-built structures." },
+              { key: "RestrictPVPBuildingDamageTime", label: "Restrict Raid Hours", type: "bool", defaultValue: "False", desc: "Limits structure damage to scheduled raid windows." }
+            ]
+          },
+          {
+            title: "PURGE & AVATARS",
+            section: "[ServerSettings]",
+            fields: [
+              { key: "EnablePurge", label: "Enable Purge", type: "bool", defaultValue: "True", desc: "Enables Purge attacks against player bases." },
+              { key: "PurgeLevel", label: "Max Purge Difficulty Level", type: "number", step: "1", defaultValue: "6", compareMode: "amount", desc: "Maximum Purge difficulty tier (1–6). Higher = stronger enemy waves and bosses; Lower = easier Purges." },
+              { key: "PurgePeriodicity", label: "Purge Periodicity", type: "number", step: "1", defaultValue: "24", compareMode: "speed", desc: "Number of Purge meter updates per day cycle. Higher = Purge meter fills faster/more often; Lower = fewer Purges." },
+              { key: "RestrictPurgeTime", label: "Restrict Purge Hours", type: "bool", defaultValue: "False", desc: "Restricts Purges to configured time windows." },
+              { key: "PurgePreparationTime", label: "Purge Preparation Time (min)", type: "float", defaultValue: "10.000000", compareMode: "duration", desc: "Warning duration in minutes before a Purge attacks. Higher = more time to prepare defenses; Lower = Purge arrives sooner." },
+              { key: "PurgeDuration", label: "Purge Duration (min)", type: "float", defaultValue: "30.000000", compareMode: "duration", desc: "Maximum length in minutes of an active Purge. Higher = longer siege; Lower = shorter siege." },
+              { key: "MinPurgeOnlinePlayers", label: "Min Online Players for Purge", type: "number", step: "1", defaultValue: "1", compareMode: "amount", desc: "Minimum players required online before a Purge can trigger. Higher = requires a fuller server; 0 = Purges can hit offline clans." },
+              { key: "AvatarsDisabled", label: "Disable God Avatars", type: "bool", defaultValue: "False", desc: "Prevents players from summoning True Name avatars." },
+              { key: "AvatarLifetime", label: "Avatar Lifetime (sec)", type: "float", defaultValue: "60.000000", compareMode: "duration", desc: "Seconds a summoned god avatar stays active. Higher = avatar lasts longer; Lower = avatar expires sooner." },
+              { key: "AvatarSummonTime", label: "Avatar Summon Time (sec)", type: "float", defaultValue: "20.000000", compareMode: "inverseSpeed", desc: "Channeling time in seconds to summon an avatar. Higher = longer vulnerable channeling time; Lower = summons faster." }
+            ]
+          },
+          {
+            title: "CHAT & VOICE",
+            section: "[ServerSettings]",
+            fields: [
+              { key: "ServerVoiceChat", label: "In-Game Voice Chat", type: "select", options: [{ label: "0 — Disabled", value: "0" }, { label: "1 — Enabled", value: "1" }], defaultValue: "1", desc: "Toggles proximity VoIP chat on the server." },
+              { key: "ChatHasGlobal", label: "Enable Global Chat", type: "bool", defaultValue: "True", desc: "Allows server-wide text chat." },
+              { key: "ChatLocalRadius", label: "Local Chat Radius", type: "float", defaultValue: "5000.000000", compareMode: "amount", desc: "Range in Unreal units for local proximity chat. Higher = nearby players hear you from farther away; Lower = shorter range." },
+              { key: "ChatMaxMessageLength", label: "Max Chat Message Length", type: "number", step: "1", defaultValue: "512", compareMode: "amount", desc: "Maximum character count per chat message. Higher = longer messages allowed; Lower = shorter messages." }
+            ]
+          }
+        ]
+      },
+
+      "DedicatedServerLauncher.ini": {
+        groups: [
+          {
+            title: "MAP & GAME SETTINGS",
+            section: "[GameSettings]",
+            fields: [
+              {
+                key: "StartupMap",
+                label: "Startup Map List",
+                type: "text",
+                defaultValue: "Exiled Lands|/Game/Maps/ConanSandbox/ConanSandbox,Isle of Siptah|/Game/DLC_EXT/DLC_Siptah/Maps/DLC_Isle_of_Siptah",
+                desc: "Comma-separated map definitions (DisplayName|/Game/Path) available to the Dedicated Server Launcher."
+              }
+            ]
+          },
+          {
+            title: "ZOMBIE / HANG DETECTION",
+            section: "[ServerSettings]",
+            fields: [
+              { key: "ZombieCheckEnabled", label: "Enable Zombie Process Check", type: "bool", defaultValue: "False", desc: "Monitors the dedicated server for frozen/unresponsive states and restarts if hung." },
+              { key: "ZombieCheckTimeDelay", label: "Zombie Check Delay (sec)", type: "number", step: "60", defaultValue: "86700", compareMode: "duration", desc: "Delay in seconds before zombie/hang monitoring triggers." }
+            ]
+          },
+          {
+            title: "LAUNCHER WEB INTERFACE",
+            section: "[WebPage]",
+            fields: [
+              { key: "WebPageEnabled", label: "Enable Web Status Page", type: "bool", defaultValue: "False", desc: "Enables the built-in Dedicated Server Launcher HTTP status and control web page." },
+              { key: "WebPagePort", label: "Web Page Port", type: "number", step: "1", defaultValue: "80", compareMode: "none", desc: "TCP port used by the Dedicated Server Launcher web interface (Default: 80)." },
+              { key: "WebPagePassword", label: "Web Page Password", type: "password", defaultValue: "", desc: "Password required to access the Dedicated Server Launcher web interface." }
+            ]
+          },
+          {
+            title: "STEAMCMD PARAMETERS",
+            section: "[SteamCMD]",
+            fields: [
+              { key: "SteamCMDExtraCommandLineParameters", label: "SteamCMD Extra Parameters", type: "text", defaultValue: "\"\"", desc: "Additional command-line arguments passed to SteamCMD during game and mod updates." }
+            ]
+          }
+        ]
+      }
+    };
+
+    /**
+     * ============================================================================
+     * APPLICATION STATE & PERSISTENCE
+     * ============================================================================
+     */
+    const STORAGE_KEY = "ce_enhanced_ini_forge_state_v4";
+    const THEME_STORAGE_KEY = "ce_enhanced_ini_forge_theme_v1";
+    let activeFile = "ServerSettings.ini";
+    let selectedSectionTitle = "ALL";
+    let currentTheme = "dark";
+    let currentState = {};
+    let revealedPasswords = {};
+    let extraCustomLines = {
+      "Engine.ini": [],
+      "Game.ini": [],
+      "ServerSettings.ini": [],
+      "DedicatedServerLauncher.ini": []
+    };
+
+    /**
+     * Applies Dark, Light, or Accessibility mode immediately without page reload.
+     */
+    function applyThemeMode(mode, persist = true) {
+      const validModes = ["dark", "light", "a11y"];
+      const nextMode = validModes.includes(mode) ? mode : "dark";
+      currentTheme = nextMode;
+
+      const root = document.documentElement;
+      root.setAttribute("data-theme", nextMode);
+      root.classList.toggle("dark", nextMode !== "light");
+
+      document.querySelectorAll(".theme-mode-btn").forEach((btn) => {
+        const isSelected = btn.dataset.themeBtn === nextMode;
+        if (isSelected) {
+          if (nextMode === "a11y") {
+            btn.className = "theme-mode-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-[#ffff00] text-black";
+            btn.style.backgroundColor = "#ffff00";
+            btn.style.color = "#000000";
+          } else if (nextMode === "light") {
+            btn.className = "theme-mode-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-600 text-white shadow";
+            btn.style.backgroundColor = "";
+            btn.style.color = "";
+          } else {
+            btn.className = "theme-mode-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-amberforge-500 text-obsidian-950 shadow";
+            btn.style.backgroundColor = "";
+            btn.style.color = "";
+          }
+        } else {
+          btn.className = "theme-mode-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white";
+          btn.style.backgroundColor = "";
+          btn.style.color = "";
+        }
+      });
+
+      if (persist) {
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, nextMode);
+        } catch (err) {
+          console.warn("Theme persistence skipped:", err);
+        }
+      }
+    }
+
+    function initThemeMode() {
+      try {
+        const saved = localStorage.getItem(THEME_STORAGE_KEY);
+        applyThemeMode(saved || "dark", false);
+      } catch (err) {
+        applyThemeMode("dark", false);
+      }
+    }
+
+    /**
+     * Builds a fresh state object populated with untouched defaults.
+     */
+    function buildDefaultState() {
+      const state = {};
+      for (const [fileName, schema] of Object.entries(DEFAULT_SCHEMAS)) {
+        state[fileName] = {};
+        schema.groups.forEach((group) => {
+          group.fields.forEach((field) => {
+            state[fileName][`${group.section}::${field.key}`] = field.defaultValue;
+          });
+        });
+      }
+      return state;
+    }
+
+    /**
+     * Loads persisted state from localStorage if available, falling back to defaults.
+     */
+    function loadSavedState() {
+      const fresh = buildDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          currentState = fresh;
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        for (const fileName of Object.keys(fresh)) {
+          if (parsed.values && parsed.values[fileName]) {
+            for (const key of Object.keys(fresh[fileName])) {
+              if (parsed.values[fileName][key] !== undefined) {
+                fresh[fileName][key] = parsed.values[fileName][key];
+              }
+            }
+          }
+        }
+        if (parsed.extra) {
+          extraCustomLines = {
+            "Engine.ini": Array.isArray(parsed.extra["Engine.ini"]) ? parsed.extra["Engine.ini"] : [],
+            "Game.ini": Array.isArray(parsed.extra["Game.ini"]) ? parsed.extra["Game.ini"] : [],
+            "ServerSettings.ini": Array.isArray(parsed.extra["ServerSettings.ini"]) ? parsed.extra["ServerSettings.ini"] : [],
+            "DedicatedServerLauncher.ini": Array.isArray(parsed.extra["DedicatedServerLauncher.ini"]) ? parsed.extra["DedicatedServerLauncher.ini"] : []
+          };
+        }
+        currentState = fresh;
+      } catch (err) {
+        console.warn("Could not restore saved state, loading defaults:", err);
+        currentState = fresh;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            values: currentState,
+            extra: extraCustomLines
+          })
+        );
+      } catch (err) {
+        console.warn("LocalStorage save skipped:", err);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * VANILLA RATIO CALCULATION & SLIDER RANGE HELPERS
+     * ============================================================================
+     */
+    function formatRatioNumber(num) {
+      if (!Number.isFinite(num)) return "0";
+      if (Math.abs(num - Math.round(num)) < 0.005) {
+        return String(Math.round(num));
+      }
+      if (Math.abs(num * 10 - Math.round(num * 10)) < 0.05) {
+        return num.toFixed(1);
+      }
+      return num.toFixed(2);
+    }
+
+    function getVanillaComparison(field, rawValue) {
+      const mode = field.compareMode || "amount";
+      if (mode === "none") return null;
+
+      const defNum = parseFloat(field.defaultValue);
+      const curNum = parseFloat(rawValue);
+      if (Number.isNaN(defNum) || Number.isNaN(curNum)) return null;
+
+      if (Math.abs(curNum - defNum) < 0.00001) {
+        return {
+          text: "1x (Vanilla)",
+          tone: "neutral"
+        };
+      }
+
+      if (defNum === 0) {
+        return curNum > 0
+          ? { text: `+${formatRatioNumber(curNum)}x drain (Higher than vanilla)`, tone: "higher" }
+          : { text: "0x (Vanilla)", tone: "neutral" };
+      }
+
+      const ratio = curNum / defNum;
+      const ratioStr = formatRatioNumber(ratio);
+      const isHigher = curNum > defNum;
+
+      if (curNum === 0) {
+        if (mode === "inverseDuration") {
+          return { text: "0x wear (Unbreakable vs vanilla)", tone: "faster" };
+        }
+        if (mode === "speed" || mode === "drain") {
+          return { text: "0x (Disabled vs vanilla)", tone: "slower" };
+        }
+        return { text: "0x (Disabled vs vanilla)", tone: "lower" };
+      }
+
+      if (mode === "speed") {
+        return isHigher
+          ? { text: `${ratioStr}x faster than vanilla`, tone: "faster" }
+          : { text: `${ratioStr}x slower than vanilla`, tone: "slower" };
+      }
+
+      if (mode === "drain") {
+        return isHigher
+          ? { text: `${ratioStr}x faster drain than vanilla`, tone: "higher" }
+          : { text: `${ratioStr}x slower drain than vanilla`, tone: "faster" };
+      }
+
+      if (mode === "inverseSpeed") {
+        const invRatioStr = formatRatioNumber(defNum / curNum);
+        return isHigher
+          ? { text: `${ratioStr}x time (${invRatioStr}x slower than vanilla)`, tone: "slower" }
+          : { text: `${ratioStr}x time (${invRatioStr}x faster than vanilla)`, tone: "faster" };
+      }
+
+      if (mode === "inverseDuration") {
+        const invRatioStr = formatRatioNumber(defNum / curNum);
+        return isHigher
+          ? { text: `${ratioStr}x wear (${invRatioStr}x shorter than vanilla)`, tone: "slower" }
+          : { text: `${ratioStr}x wear (${invRatioStr}x longer than vanilla)`, tone: "faster" };
+      }
+
+      if (mode === "duration") {
+        return isHigher
+          ? { text: `${ratioStr}x longer than vanilla`, tone: "faster" }
+          : { text: `${ratioStr}x shorter than vanilla`, tone: "slower" };
+      }
+
+      return isHigher
+        ? { text: `${ratioStr}x higher than vanilla`, tone: "higher" }
+        : { text: `${ratioStr}x lower than vanilla`, tone: "lower" };
+    }
+
+    function getSliderBounds(field, currentVal) {
+      const defNum = parseFloat(field.defaultValue) || 0;
+      const curNum = parseFloat(currentVal);
+      const activeNum = Number.isNaN(curNum) ? defNum : curNum;
+
+      if (field.type === "float") {
+        const step = 0.05;
+        let max = 10;
+        if (defNum >= 1000) max = Math.max(20000, defNum * 3);
+        else if (defNum >= 100) max = Math.max(2000, defNum * 3);
+        else if (defNum >= 10) max = Math.max(120, defNum * 4);
+        if (activeNum > max) max = Math.ceil(activeNum * 1.25);
+        return { min: 0, max, step };
+      }
+
+      const step = parseFloat(field.step) || 1;
+      let min = 0;
+      let max = 100;
+
+      if (field.key.toLowerCase().includes("port")) {
+        min = 1;
+        max = 65535;
+      } else if (field.key === "NetServerMaxTickRate") {
+        min = 10;
+        max = 120;
+      } else if (field.key.includes("Rate")) {
+        min = 5000;
+        max = 200000;
+      } else if (field.key === "PurgeLevel") {
+        min = 1;
+        max = 6;
+      } else if (defNum > 100) {
+        max = Math.max(2048, defNum * 3);
+      }
+
+      if (activeNum > max) max = Math.ceil(activeNum * 1.25);
+      if (activeNum < min) min = Math.min(0, activeNum);
+      return { min, max, step };
+    }
+
+    /**
+     * Validates port inputs for valid TCP/UDP bounds (1-65535) and port collisions.
+     */
+    function getPortValidationMessage(fileName, group, field, rawVal) {
+      if (!field.key.toLowerCase().includes("port")) return null;
+      const trimmed = String(rawVal ?? "").trim();
+      if (!trimmed || !/^\d+$/.test(trimmed)) {
+        return "Port must be a whole number between 1 and 65535.";
+      }
+      const num = parseInt(trimmed, 10);
+      if (num < 1 || num > 65535) {
+        return `Port ${num} is out of range (must be 1–65535).`;
+      }
+      if (fileName === "Engine.ini") {
+        const gamePort = String(currentState["Engine.ini"]["[URL]::Port"] || "").trim();
+        const queryPort = String(currentState["Engine.ini"]["[OnlineSubsystemSteam]::GameServerQueryPort"] || "").trim();
+        if (gamePort && queryPort && gamePort === queryPort) {
+          return `Port collision: Game Port and Steam Query Port cannot both use ${num}.`;
+        }
+      }
+      return null;
+    }
+
+    /**
+     * ============================================================================
+     * RENDERING & UI LOGIC
+     * ============================================================================
+     */
+    function isFieldModified(fileName, group, field) {
+      const compositeKey = `${group.section}::${field.key}`;
+      const val = currentState[fileName][compositeKey];
+      if (field.type === "float") {
+        const a = parseFloat(val);
+        const b = parseFloat(field.defaultValue);
+        if (!Number.isNaN(a) && !Number.isNaN(b)) {
+          return Math.abs(a - b) > 0.000001;
+        }
+      }
+      return String(val) !== String(field.defaultValue);
+    }
+
+    function countModifiedInFile(fileName) {
+      let count = 0;
+      DEFAULT_SCHEMAS[fileName].groups.forEach((group) => {
+        group.fields.forEach((field) => {
+          if (isFieldModified(fileName, group, field)) count++;
+        });
+      });
+      return count + (extraCustomLines[fileName]?.length || 0);
+    }
+
+    function updateTabBadges() {
+      document.querySelectorAll(".file-tab").forEach((tab) => {
+        const fName = tab.dataset.file;
+        const isCurrent = fName === activeFile;
+        const modCount = countModifiedInFile(fName);
+        const dot = tab.querySelector(".badge-modified");
+
+        if (isCurrent) {
+          tab.className = "file-tab active px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 bg-amberforge-500 text-obsidian-950 shadow";
+          if (dot) dot.className = `badge-modified ${modCount > 0 ? "" : "hidden"} w-2 h-2 rounded-full bg-obsidian-950`;
+        } else {
+          tab.className = "file-tab px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2 bg-obsidian-850 text-slate-300 hover:bg-obsidian-800";
+          if (dot) dot.className = `badge-modified ${modCount > 0 ? "" : "hidden"} w-2 h-2 rounded-full bg-amberforge-400`;
+        }
+      });
+
+      document.getElementById("downloadBtnFilename").textContent = activeFile;
+      document.getElementById("previewFileName").textContent = activeFile;
+
+      const activeMods = countModifiedInFile(activeFile);
+      const badge = document.getElementById("modifiedCounterBadge");
+      badge.textContent = `${activeMods} modified`;
+      badge.className = activeMods > 0
+        ? "text-[11px] px-2 py-0.5 rounded-md bg-amberforge-500/15 text-amberforge-400 border border-amberforge-500/30 font-medium"
+        : "text-[11px] px-2 py-0.5 rounded-md bg-obsidian-800 text-slate-400 border border-obsidian-700";
+    }
+
+    function renderSectionFilterButtons() {
+      const select = document.getElementById("sectionHeaderSelect");
+      const resetBtn = document.getElementById("btnResetHeaderFilter");
+      if (!select) return;
+      const schema = DEFAULT_SCHEMAS[activeFile];
+      select.innerHTML = "";
+
+      const allOpt = document.createElement("option");
+      allOpt.value = "ALL";
+      allOpt.textContent = `All Types (${schema.groups.length} categories)`;
+      if (selectedSectionTitle === "ALL") allOpt.selected = true;
+      select.appendChild(allOpt);
+
+      schema.groups.forEach((group) => {
+        const opt = document.createElement("option");
+        opt.value = group.title;
+        opt.textContent = activeFile === "ServerSettings.ini"
+          ? `${group.title} (${group.fields.length})`
+          : `${group.title} — ${group.section} (${group.fields.length})`;
+        if (selectedSectionTitle === group.title) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      if (resetBtn) {
+        resetBtn.classList.toggle("hidden", selectedSectionTitle === "ALL");
+      }
+    }
+
+    function renderEditor() {
+      renderSectionFilterButtons();
+      const container = document.getElementById("editorContainer");
+      const schema = DEFAULT_SCHEMAS[activeFile];
+      const rawQuery = document.getElementById("searchInput").value.trim().toLowerCase();
+      const searchWords = rawQuery ? rawQuery.split(/\s+/).filter(Boolean) : [];
+      const onlyModified = document.getElementById("toggleOnlyModified").checked;
+
+      container.innerHTML = "";
+      let visibleSections = 0;
+
+      schema.groups.forEach((group) => {
+        if (selectedSectionTitle !== "ALL" && group.title !== selectedSectionTitle) {
+          return;
+        }
+
+        const matchingFields = group.fields.filter((field) => {
+          if (onlyModified && !isFieldModified(activeFile, group, field)) {
+            return false;
+          }
+          if (searchWords.length > 0) {
+            const haystack = `${field.key} ${field.label} ${field.desc} ${group.title} ${group.section}`.toLowerCase();
+            return searchWords.every((word) => haystack.includes(word));
+          }
+          return true;
+        });
+
+        if (matchingFields.length === 0) return;
+        visibleSections++;
+
+        const card = document.createElement("section");
+        card.className = "bg-obsidian-900 border border-obsidian-800 rounded-2xl overflow-hidden shadow-md";
+
+        const header = document.createElement("div");
+        header.className = "px-5 py-3.5 bg-obsidian-850/90 border-b border-obsidian-800 flex items-center justify-between gap-2";
+        header.innerHTML = `
+          <div>
+            <h2 class="text-xs font-bold tracking-wider text-amberforge-400 uppercase">${group.title}</h2>
+            <p class="text-[11px] font-mono text-slate-400 mt-0.5">${group.section}</p>
+          </div>
+          <span class="text-[11px] text-slate-500">${matchingFields.length} setting${matchingFields.length === 1 ? "" : "s"}</span>
+        `;
+        card.appendChild(header);
+
+        const body = document.createElement("div");
+        body.className = "divide-y divide-obsidian-800/80";
+
+        matchingFields.forEach((field) => {
+          const compositeKey = `${group.section}::${field.key}`;
+          const currentVal = currentState[activeFile][compositeKey];
+          const modified = isFieldModified(activeFile, group, field);
+
+          const row = document.createElement("div");
+          row.className = `p-4 transition ${modified ? "bg-amberforge-500/[0.04]" : "hover:bg-obsidian-850/40"}`;
+
+          const topBar = document.createElement("div");
+          topBar.className = "flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+
+          const infoDiv = document.createElement("div");
+          infoDiv.className = "flex-1 min-w-0";
+
+          let ratioBadgeHtml = "";
+          if (field.type === "float" || field.type === "number") {
+            const comp = getVanillaComparison(field, currentVal);
+            if (comp) {
+              const badgeStyles = {
+                neutral: "bg-obsidian-800 text-slate-400 border-obsidian-700",
+                faster: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+                slower: "bg-sky-500/15 text-sky-300 border-sky-500/30",
+                higher: "bg-amberforge-500/15 text-amberforge-300 border-amberforge-500/30",
+                lower: "bg-purple-500/15 text-purple-300 border-purple-500/30"
+              };
+              ratioBadgeHtml = `<span data-ratio-badge="${compositeKey}" class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badgeStyles[comp.tone]}">${comp.text}</span>`;
+            }
+          }
+
+          infoDiv.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-sm font-semibold text-slate-100">${field.label}</span>
+              <code class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-obsidian-950 text-slate-400 border border-obsidian-800">${field.key}</code>
+              ${ratioBadgeHtml}
+              ${modified ? '<span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amberforge-500/20 text-amberforge-400">Modified</span>' : ""}
+            </div>
+            <p class="text-xs text-slate-400 mt-1 leading-relaxed">${field.desc}</p>
+          `;
+
+          const controlWrap = document.createElement("div");
+          controlWrap.className = "flex items-center gap-2 shrink-0";
+
+          const inputEl = createInputControl(activeFile, group, field, currentVal);
+          controlWrap.appendChild(inputEl);
+
+          if (modified) {
+            const resetBtn = document.createElement("button");
+            resetBtn.type = "button";
+            resetBtn.title = `Revert ${field.key} to default (${field.defaultValue.replace(/\n/g, ", ") || "empty"})`;
+            resetBtn.className = "p-2 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-amberforge-400 border border-obsidian-700 transition";
+            resetBtn.innerHTML = `
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
+              </svg>
+            `;
+            resetBtn.addEventListener("click", () => {
+              currentState[activeFile][compositeKey] = field.defaultValue;
+              saveState();
+              renderEditor();
+              showToast(`Reverted ${field.key} to default`);
+            });
+            controlWrap.appendChild(resetBtn);
+          }
+
+          topBar.appendChild(infoDiv);
+          topBar.appendChild(controlWrap);
+          row.appendChild(topBar);
+          body.appendChild(row);
+        });
+
+        card.appendChild(body);
+        container.appendChild(card);
+      });
+
+      if (extraCustomLines[activeFile] && extraCustomLines[activeFile].length > 0) {
+        const customCard = document.createElement("section");
+        customCard.className = "bg-obsidian-900 border border-sky-900/50 rounded-2xl p-5";
+        customCard.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400">Custom / Modded Keys Preserved (${extraCustomLines[activeFile].length})</h3>
+            <button id="btnClearCustomLines" type="button" class="text-xs text-rose-400 hover:underline">Clear Custom Lines</button>
+          </div>
+          <p class="text-xs text-slate-400 mb-3">These additional lines were found in your imported INI file and will be grouped under proper Unreal Engine <code class="text-slate-300">[Section]</code> headers when exported.</p>
+          <pre class="text-xs font-mono bg-obsidian-950 p-3 rounded-xl border border-obsidian-800 text-slate-300 overflow-x-auto">${escapeHtml(formatGroupedCustomLines(extraCustomLines[activeFile]).join("\n"))}</pre>
+        `;
+        container.appendChild(customCard);
+        document.getElementById("btnClearCustomLines").addEventListener("click", () => {
+          extraCustomLines[activeFile] = [];
+          saveState();
+          renderEditor();
+          showToast("Cleared custom imported lines");
+        });
+      }
+
+      if (visibleSections === 0) {
+        container.innerHTML = `
+          <div class="bg-obsidian-900 border border-obsidian-800 rounded-2xl p-10 text-center">
+            <p class="text-sm font-medium text-slate-300">No matching settings found.</p>
+            <p class="text-xs text-slate-500 mt-1">Try clearing your search filter or unchecking "Modified Only".</p>
+          </div>
+        `;
+      }
+
+      updateTabBadges();
+      renderLivePreview();
+    }
+
+    /**
+     * Builds the appropriate form control for each setting type.
+     */
+    function createInputControl(fileName, group, field, currentVal) {
+      const compositeKey = `${group.section}::${field.key}`;
+
+      if (field.type === "bool") {
+        const isTrue = String(currentVal).toLowerCase() === "true";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("role", "switch");
+        btn.setAttribute("aria-checked", isTrue ? "true" : "false");
+        btn.setAttribute("aria-label", `${field.label}: ${isTrue ? "True" : "False"}`);
+        btn.className = `inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1.5 rounded-full text-xs font-semibold border transition select-none cursor-pointer ${
+          isTrue
+            ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25"
+            : "bg-obsidian-950 text-slate-400 border-obsidian-700 hover:bg-obsidian-800"
+        }`;
+
+        const track = document.createElement("span");
+        track.className = `relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
+          isTrue
+            ? "bg-emerald-500 border-emerald-400"
+            : "bg-obsidian-800 border-obsidian-700"
+        }`;
+
+        const thumb = document.createElement("span");
+        thumb.className = `inline-block h-3.5 w-3.5 transform rounded-full shadow transition-transform ${
+          isTrue
+            ? "translate-x-4 bg-obsidian-950"
+            : "translate-x-0.5 bg-slate-400"
+        }`;
+        track.appendChild(thumb);
+
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "min-w-[34px] text-left";
+        labelSpan.textContent = isTrue ? "True" : "False";
+
+        btn.appendChild(track);
+        btn.appendChild(labelSpan);
+
+        btn.addEventListener("click", () => {
+          currentState[fileName][compositeKey] = isTrue ? "False" : "True";
+          saveState();
+          renderEditor();
+        });
+        return btn;
+      }
+
+      if (field.type === "select") {
+        const select = document.createElement("select");
+        select.className = "px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs text-slate-200 focus:outline-none focus:border-amberforge-500";
+        field.options.forEach((opt) => {
+          const optionEl = document.createElement("option");
+          optionEl.value = opt.value;
+          optionEl.textContent = opt.label;
+          if (String(currentVal) === String(opt.value)) optionEl.selected = true;
+          select.appendChild(optionEl);
+        });
+        select.addEventListener("change", (e) => {
+          currentState[fileName][compositeKey] = e.target.value;
+          saveState();
+          renderEditor();
+        });
+        return select;
+      }
+
+      if (field.type === "multiline") {
+        const textarea = document.createElement("textarea");
+        textarea.rows = 3;
+        textarea.value = currentVal;
+        textarea.className = "w-full sm:w-72 px-3 py-2 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono text-slate-200 focus:outline-none focus:border-amberforge-500";
+        textarea.addEventListener("input", (e) => {
+          currentState[fileName][compositeKey] = e.target.value;
+          saveState();
+          updateTabBadges();
+          renderLivePreview();
+        });
+        return textarea;
+      }
+
+      if (field.type === "float" || field.type === "number") {
+        const isPortField = field.key.toLowerCase().includes("port");
+        if (isPortField) {
+          const portWrap = document.createElement("div");
+          portWrap.className = "flex flex-col items-end gap-1";
+
+          const textInput = document.createElement("input");
+          textInput.type = "text";
+          textInput.inputMode = "numeric";
+          textInput.value = currentVal;
+
+          const warnEl = document.createElement("span");
+          warnEl.className = "text-[11px] font-medium text-rose-400 hidden text-right max-w-[230px]";
+
+          const applyPortValidation = (valStr) => {
+            const err = getPortValidationMessage(fileName, group, field, valStr);
+            if (err) {
+              textInput.className = "w-28 px-3 py-1.5 rounded-xl bg-rose-950/40 border border-rose-500 text-xs font-mono text-right text-rose-200 focus:outline-none focus:border-rose-400";
+              warnEl.textContent = err;
+              warnEl.classList.remove("hidden");
+            } else {
+              textInput.className = "w-28 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono text-right text-slate-200 focus:outline-none focus:border-amberforge-500";
+              warnEl.textContent = "";
+              warnEl.classList.add("hidden");
+            }
+          };
+
+          applyPortValidation(currentVal);
+
+          textInput.addEventListener("input", (e) => {
+            currentState[fileName][compositeKey] = e.target.value;
+            applyPortValidation(e.target.value);
+            saveState();
+            updateTabBadges();
+            renderLivePreview();
+          });
+
+          textInput.addEventListener("blur", () => {
+            renderEditor();
+          });
+
+          portWrap.appendChild(textInput);
+          portWrap.appendChild(warnEl);
+          return portWrap;
+        }
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "flex items-center gap-2.5";
+
+        const bounds = getSliderBounds(field, currentVal);
+        const numericVal = parseFloat(currentVal);
+
+        const slider = document.createElement("input");
+        slider.type = "range";
+        slider.min = String(bounds.min);
+        slider.max = String(bounds.max);
+        slider.step = String(bounds.step);
+        slider.value = Number.isNaN(numericVal) ? field.defaultValue : String(numericVal);
+        slider.className = "forge-slider w-28 sm:w-36";
+
+        const textInput = document.createElement("input");
+        textInput.type = "text";
+        textInput.inputMode = "decimal";
+        textInput.value = currentVal;
+        textInput.className = "w-28 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono text-right text-slate-200 focus:outline-none focus:border-amberforge-500";
+
+        const updateBadgeInline = (valStr) => {
+          const badgeEl = document.querySelector(`[data-ratio-badge="${CSS.escape(compositeKey)}"]`);
+          if (!badgeEl) return;
+          const comp = getVanillaComparison(field, valStr);
+          if (!comp) return;
+          const badgeStyles = {
+            neutral: "bg-obsidian-800 text-slate-400 border-obsidian-700",
+            faster: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+            slower: "bg-sky-500/15 text-sky-300 border-sky-500/30",
+            higher: "bg-amberforge-500/15 text-amberforge-300 border-amberforge-500/30",
+            lower: "bg-purple-500/15 text-purple-300 border-purple-500/30"
+          };
+          badgeEl.className = `text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badgeStyles[comp.tone]}`;
+          badgeEl.textContent = comp.text;
+        };
+
+        slider.addEventListener("input", (e) => {
+          const parsed = parseFloat(e.target.value);
+          const formatted = field.type === "float" ? parsed.toFixed(6) : String(Math.round(parsed));
+          textInput.value = formatted;
+          currentState[fileName][compositeKey] = formatted;
+          saveState();
+          updateBadgeInline(formatted);
+          updateTabBadges();
+          renderLivePreview();
+        });
+
+        textInput.addEventListener("input", (e) => {
+          const raw = e.target.value;
+          currentState[fileName][compositeKey] = raw;
+          const parsed = parseFloat(raw);
+          if (!Number.isNaN(parsed)) {
+            if (parsed > parseFloat(slider.max)) {
+              slider.max = String(Math.ceil(parsed * 1.25));
+            }
+            if (parsed < parseFloat(slider.min)) {
+              slider.min = String(parsed);
+            }
+            slider.value = String(parsed);
+          }
+          saveState();
+          updateBadgeInline(raw);
+          updateTabBadges();
+          renderLivePreview();
+        });
+
+        textInput.addEventListener("blur", () => {
+          if (field.type === "float") {
+            const parsed = parseFloat(textInput.value);
+            if (!Number.isNaN(parsed)) {
+              const formatted = parsed.toFixed(6);
+              textInput.value = formatted;
+              currentState[fileName][compositeKey] = formatted;
+              saveState();
+            }
+          }
+          renderEditor();
+        });
+
+        wrapper.appendChild(slider);
+        wrapper.appendChild(textInput);
+        return wrapper;
+      }
+
+      if (field.type === "password") {
+        const passWrap = document.createElement("div");
+        passWrap.className = "relative flex items-center";
+
+        const isRevealed = Boolean(revealedPasswords[compositeKey]);
+
+        const input = document.createElement("input");
+        input.type = isRevealed ? "text" : "password";
+        input.value = currentVal;
+        input.placeholder = "(empty)";
+        input.autocomplete = "off";
+        input.className = "w-48 sm:w-64 pl-3 pr-9 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono text-slate-200 focus:outline-none focus:border-amberforge-500";
+
+        const eyeBtn = document.createElement("button");
+        eyeBtn.type = "button";
+        eyeBtn.title = isRevealed ? "Hide Password" : "Show Password";
+        eyeBtn.className = "absolute right-2.5 text-slate-400 hover:text-amberforge-400 transition p-0.5";
+
+        const eyeOpenSvg = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>`;
+        const eyeClosedSvg = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>`;
+
+        eyeBtn.innerHTML = isRevealed ? eyeClosedSvg : eyeOpenSvg;
+        eyeBtn.addEventListener("click", () => {
+          const nextRevealed = !Boolean(revealedPasswords[compositeKey]);
+          revealedPasswords[compositeKey] = nextRevealed;
+          input.type = nextRevealed ? "text" : "password";
+          eyeBtn.title = nextRevealed ? "Hide Password" : "Show Password";
+          eyeBtn.innerHTML = nextRevealed ? eyeClosedSvg : eyeOpenSvg;
+          renderLivePreview();
+        });
+
+        input.addEventListener("input", (e) => {
+          currentState[fileName][compositeKey] = e.target.value;
+          saveState();
+          updateTabBadges();
+          renderLivePreview();
+        });
+
+        input.addEventListener("blur", () => {
+          renderEditor();
+        });
+
+        passWrap.appendChild(input);
+        passWrap.appendChild(eyeBtn);
+        return passWrap;
+      }
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.value = currentVal;
+      input.placeholder = "(empty)";
+      input.className = "w-48 sm:w-64 px-3 py-1.5 rounded-xl bg-obsidian-950 border border-obsidian-700 text-xs font-mono text-slate-200 focus:outline-none focus:border-amberforge-500";
+
+      input.addEventListener("input", (e) => {
+        currentState[fileName][compositeKey] = e.target.value;
+        saveState();
+        updateTabBadges();
+        renderLivePreview();
+      });
+
+      input.addEventListener("blur", () => {
+        renderEditor();
+      });
+
+      return input;
+    }
+
+    /**
+     * ============================================================================
+     * INI SERIALIZATION & PARSING
+     * ============================================================================
+     */
+    function formatGroupedCustomLines(rawCustomLines) {
+      const sectionMap = new Map();
+      const unsectioned = [];
+
+      rawCustomLines.forEach((entry) => {
+        const match = String(entry).match(/^(\[[^\]]+\])\s*(.+)$/);
+        if (match) {
+          const sec = match[1];
+          const kv = match[2];
+          if (!sectionMap.has(sec)) sectionMap.set(sec, []);
+          sectionMap.get(sec).push(kv);
+        } else {
+          unsectioned.push(entry);
+        }
+      });
+
+      const formatted = [];
+      unsectioned.forEach((line) => formatted.push(line));
+      sectionMap.forEach((entries, secHeader) => {
+        if (formatted.length > 0) formatted.push("");
+        formatted.push(secHeader);
+        entries.forEach((kv) => formatted.push(kv));
+      });
+      return formatted;
+    }
+
+    function generateIniText(fileName, maskHiddenPasswords = false) {
+      const schema = DEFAULT_SCHEMAS[fileName];
+      const includeComments = document.getElementById("toggleIncludeComments").checked;
+      const lines = [];
+      let lastEmittedSection = null;
+
+      schema.groups.forEach((group, idx) => {
+        const isNewSection = group.section !== lastEmittedSection;
+
+        if (isNewSection) {
+          if (idx > 0) lines.push("");
+          if (includeComments) {
+            lines.push("; ==========================================");
+            lines.push(`; ${group.title}`);
+            lines.push("; ==========================================");
+          }
+          lines.push(group.section);
+          lastEmittedSection = group.section;
+        } else if (includeComments) {
+          lines.push("");
+          lines.push("; ==========================================");
+          lines.push(`; ${group.title}`);
+          lines.push("; ==========================================");
+        }
+
+        group.fields.forEach((field) => {
+          const compositeKey = `${group.section}::${field.key}`;
+          let val = currentState[fileName][compositeKey] ?? field.defaultValue;
+
+          if (maskHiddenPasswords && field.type === "password" && !revealedPasswords[compositeKey] && String(val).length > 0) {
+            val = "•".repeat(String(val).length);
+          }
+
+          if (field.type === "multiline") {
+            const items = String(val)
+              .split(/\r?\n/)
+              .map((s) => s.trim())
+              .filter(Boolean);
+            items.forEach((item) => {
+              lines.push(`${field.key}=${item}`);
+            });
+          } else {
+            lines.push(`${field.key}=${val}`);
+          }
+        });
+
+        schema.groups.forEach((srcGroup) => {
+          srcGroup.fields.forEach((srcField) => {
+            if (Array.isArray(srcField.mirrorSections) && srcField.mirrorSections.includes(group.section)) {
+              const srcCompositeKey = `${srcGroup.section}::${srcField.key}`;
+              let mirroredVal = currentState[fileName][srcCompositeKey] ?? srcField.defaultValue;
+              if (maskHiddenPasswords && srcField.type === "password" && !revealedPasswords[srcCompositeKey] && String(mirroredVal).length > 0) {
+                mirroredVal = "•".repeat(String(mirroredVal).length);
+              }
+              lines.push(`${srcField.key}=${mirroredVal}`);
+            }
+          });
+        });
+      });
+
+      if (extraCustomLines[fileName] && extraCustomLines[fileName].length > 0) {
+        lines.push("");
+        if (includeComments) {
+          lines.push("; ==========================================");
+          lines.push("; CUSTOM / MOD ENTRIES");
+          lines.push("; ==========================================");
+        }
+        formatGroupedCustomLines(extraCustomLines[fileName]).forEach((l) => lines.push(l));
+      }
+
+      return lines.join("\n") + "\n";
+    }
+
+    function renderLivePreview() {
+      const text = generateIniText(activeFile, true);
+      document.getElementById("iniCodePreview").textContent = text;
+      const lineCount = text.split("\n").length - 1;
+      document.getElementById("lineCountLabel").textContent = `${lineCount} lines`;
+    }
+
+    function importIniContent(rawText, uploadedFileName) {
+      const lines = rawText.split(/\r?\n/);
+      let detectedSection = "";
+      const parsedPairs = [];
+
+      lines.forEach((rawLine) => {
+        const trimmed = rawLine.trim();
+        if (!trimmed || trimmed.startsWith(";") || trimmed.startsWith("#")) return;
+        if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+          detectedSection = trimmed;
+          return;
+        }
+        const eqIdx = trimmed.indexOf("=");
+        if (eqIdx > 0) {
+          const key = trimmed.slice(0, eqIdx).trim();
+          const val = trimmed.slice(eqIdx + 1).trim();
+          parsedPairs.push({ section: detectedSection, key, val, raw: trimmed });
+        }
+      });
+
+      let targetFile = activeFile;
+      const lowerName = (uploadedFileName || "").toLowerCase();
+      if (lowerName.includes("dedicatedserverlauncher")) targetFile = "DedicatedServerLauncher.ini";
+      else if (lowerName.includes("engine")) targetFile = "Engine.ini";
+      else if (lowerName.includes("game")) targetFile = "Game.ini";
+      else if (lowerName.includes("serversettings")) targetFile = "ServerSettings.ini";
+      else if (parsedPairs.some((p) => p.section.toLowerCase() === "[webpage]" || p.section.toLowerCase() === "[steamcmd]" || p.section.toLowerCase() === "[gamesettings]")) targetFile = "DedicatedServerLauncher.ini";
+      else if (parsedPairs.some((p) => p.section.toLowerCase() === "[serversettings]")) targetFile = "ServerSettings.ini";
+      else if (parsedPairs.some((p) => p.section.toLowerCase() === "[onlinesubsystemsteam]" || p.section.toLowerCase() === "[url]")) targetFile = "Engine.ini";
+      else if (parsedPairs.some((p) => p.section.toLowerCase() === "[rconplugin]" || p.section.toLowerCase() === "[/script/engine.gamesession]")) targetFile = "Game.ini";
+
+      const schema = DEFAULT_SCHEMAS[targetFile];
+      const fieldLookup = new Map();
+      schema.groups.forEach((g) => {
+        g.fields.forEach((f) => {
+          fieldLookup.set(`${g.section.toLowerCase()}::${f.key.toLowerCase()}`, {
+            compositeKey: `${g.section}::${f.key}`,
+            field: f
+          });
+          if (Array.isArray(f.mirrorSections)) {
+            f.mirrorSections.forEach((mSec) => {
+              fieldLookup.set(`${mSec.toLowerCase()}::${f.key.toLowerCase()}`, {
+                compositeKey: `${g.section}::${f.key}`,
+                field: f
+              });
+            });
+          }
+        });
+      });
+
+      const multiLineCollector = {};
+      const unmatched = [];
+
+      parsedPairs.forEach((item) => {
+        const lookupId = `${item.section.toLowerCase()}::${item.key.toLowerCase()}`;
+        const match = fieldLookup.get(lookupId);
+        if (match) {
+          if (match.field.type === "multiline") {
+            if (!multiLineCollector[match.compositeKey]) multiLineCollector[match.compositeKey] = [];
+            multiLineCollector[match.compositeKey].push(item.val);
+          } else {
+            currentState[targetFile][match.compositeKey] = item.val;
+          }
+        } else {
+          unmatched.push(item.section ? `[${item.section.replace(/^\[|\]$/g, "")}] ${item.raw}` : item.raw);
+        }
+      });
+
+      for (const [cKey, arr] of Object.entries(multiLineCollector)) {
+        currentState[targetFile][cKey] = arr.join("\n");
+      }
+
+      extraCustomLines[targetFile] = unmatched;
+      activeFile = targetFile;
+      selectedSectionTitle = "ALL";
+      saveState();
+      renderEditor();
+      showToast(`Imported settings into ${targetFile}`);
+    }
+
+    /**
+     * ============================================================================
+     * EVENT LISTENERS & INITIALIZATION
+     * ============================================================================
+     */
+    let pendingModalAction = null;
+
+    function openConfirmModal(title, body, onConfirm) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmBody").textContent = body;
+      pendingModalAction = onConfirm;
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModal").classList.add("hidden");
+      pendingModalAction = null;
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const banner = document.getElementById("toastBanner");
+      document.getElementById("toastMessage").textContent = message;
+      banner.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initThemeMode();
+      loadSavedState();
+      renderEditor();
+
+      // Theme Mode Switcher Buttons
+      document.querySelectorAll(".theme-mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.themeBtn;
+          applyThemeMode(mode, true);
+          const labels = {
+            dark: "Dark Mode (Default)",
+            light: "Light Mode",
+            a11y: "High-Contrast Accessibility Mode"
+          };
+          showToast(`Switched to ${labels[mode] || mode}`);
+        });
+      });
+
+      // Switch INI File Tabs
+      document.querySelectorAll(".file-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          activeFile = tab.dataset.file;
+          selectedSectionTitle = "ALL";
+          renderEditor();
+        });
+      });
+
+      // Filter by Type Dropdown
+      const sectionHeaderSelect = document.getElementById("sectionHeaderSelect");
+      const btnResetHeaderFilter = document.getElementById("btnResetHeaderFilter");
+      if (sectionHeaderSelect) {
+        sectionHeaderSelect.addEventListener("change", (e) => {
+          selectedSectionTitle = e.target.value;
+          renderEditor();
+        });
+      }
+      if (btnResetHeaderFilter) {
+        btnResetHeaderFilter.addEventListener("click", () => {
+          selectedSectionTitle = "ALL";
+          renderEditor();
+        });
+      }
+
+      // Word Search & Filter Toggles
+      const searchInput = document.getElementById("searchInput");
+      const btnClearSearch = document.getElementById("btnClearSearch");
+      searchInput.addEventListener("input", () => {
+        btnClearSearch.classList.toggle("hidden", searchInput.value.length === 0);
+        renderEditor();
+      });
+      btnClearSearch.addEventListener("click", () => {
+        searchInput.value = "";
+        btnClearSearch.classList.add("hidden");
+        renderEditor();
+      });
+      document.getElementById("toggleOnlyModified").addEventListener("change", renderEditor);
+      document.getElementById("toggleIncludeComments").addEventListener("change", renderLivePreview);
+
+      // Confirmation Modal Controls
+      document.getElementById("btnModalCancel").addEventListener("click", closeConfirmModal);
+      document.getElementById("btnModalConfirm").addEventListener("click", () => {
+        if (typeof pendingModalAction === "function") {
+          pendingModalAction();
+        }
+        closeConfirmModal();
+      });
+
+      // Revert Active File to Default
+      document.getElementById("btnRevertTab").addEventListener("click", () => {
+        openConfirmModal(
+          `Revert ${activeFile} to Defaults?`,
+          `This will discard all changes made to ${activeFile} and restore the default Conan Exiles Enhanced settings.`,
+          () => {
+            const fresh = buildDefaultState();
+            currentState[activeFile] = fresh[activeFile];
+            extraCustomLines[activeFile] = [];
+            saveState();
+            renderEditor();
+            showToast(`Reverted ${activeFile} to defaults`);
+          }
+        );
+      });
+
+      // Load All Defaults (Reset all 4 files)
+      document.getElementById("btnRevertAll").addEventListener("click", () => {
+        openConfirmModal(
+          "Load Default Settings for All Files?",
+          "This will reset Engine.ini, Game.ini, ServerSettings.ini, and DedicatedServerLauncher.ini back to their untouched baseline configurations.",
+          () => {
+            currentState = buildDefaultState();
+            extraCustomLines = {
+              "Engine.ini": [],
+              "Game.ini": [],
+              "ServerSettings.ini": [],
+              "DedicatedServerLauncher.ini": []
+            };
+            saveState();
+            renderEditor();
+            showToast("All INI files reset to default settings");
+          }
+        );
+      });
+
+      // About & How to Use Guide Modal Controls
+      const guideModal = document.getElementById("guideModal");
+      const openGuideModal = () => guideModal.classList.remove("hidden");
+      const closeGuideModal = () => guideModal.classList.add("hidden");
+
+      document.getElementById("btnOpenGuide").addEventListener("click", openGuideModal);
+      document.getElementById("btnCloseGuideTop").addEventListener("click", closeGuideModal);
+      document.getElementById("btnCloseGuideBottom").addEventListener("click", closeGuideModal);
+      guideModal.addEventListener("click", (e) => {
+        if (e.target === guideModal) closeGuideModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !guideModal.classList.contains("hidden")) {
+          closeGuideModal();
+        }
+      });
+
+      // Copy INI to Clipboard
+      document.getElementById("btnCopyIni").addEventListener("click", () => {
+        const content = generateIniText(activeFile);
+        const tempArea = document.createElement("textarea");
+        tempArea.value = content;
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempArea);
+        showToast(`Copied ${activeFile} to clipboard`);
+      });
+
+      // Download Helper & Buttons
+      function triggerFileDownload(fileName) {
+        const content = generateIniText(fileName);
+        const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      document.getElementById("btnDownloadActive").addEventListener("click", () => {
+        triggerFileDownload(activeFile);
+        showToast(`Downloaded ${activeFile}`);
+      });
+
+      document.getElementById("btnDownloadAll").addEventListener("click", () => {
+        const files = Object.keys(DEFAULT_SCHEMAS);
+        files.forEach((fName, idx) => {
+          setTimeout(() => triggerFileDownload(fName), idx * 180);
+        });
+        showToast("Downloaded all 4 INI files");
+      });
+
+      // Import Existing .ini File
+      document.getElementById("fileImportInput").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          importIniContent(String(evt.target?.result || ""), file.name);
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      // Right-Click & Source-Inspection Shortcut Deterrent
+      document.addEventListener("contextmenu", (e) => {
+        const tag = e.target?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") {
+          return;
+        }
+        e.preventDefault();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const key = e.key.toUpperCase();
+        const mod = e.ctrlKey || e.metaKey;
+        const isDevToolsShortcut =
+          e.key === "F12" ||
+          (mod && e.shiftKey && (key === "I" || key === "J" || key === "C")) ||
+          (mod && (key === "U" || key === "S"));
+
+        if (isDevToolsShortcut) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

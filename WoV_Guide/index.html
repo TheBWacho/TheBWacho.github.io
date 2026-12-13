@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wings of Valhalla — Comprehensive Mod Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menuToggle" class="menu-toggle" aria-label="Toggle navigation">&#9776;</button>
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <img class="brand-logo" src="assets/wov_logo.png" alt="Wings of Valhalla" />
+        <div>
+          <div class="brand-title">Wings of Valhalla</div>
+          <div class="brand-sub">Enhanced v1.2.3 &bull; Conan Exiles Guide</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <input
+        id="globalSearch"
+        class="search-input"
+        type="search"
+        placeholder="Search thralls, spawn IDs, runes, armors, bosses, commands..."
+        autocomplete="off"
+      />
+      <button id="searchClear" class="search-clear" aria-label="Clear search">&times;</button>
+    </div>
+
+    <div class="topbar-links">
+      <a class="pill-link" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3719965485" target="_blank" rel="noopener">Steam Workshop</a>
+      <a class="pill-link" href="https://wings-of-valhalla.com" target="_blank" rel="noopener">Roadmap</a>
+      <a class="pill-link" href="https://discord.gg/kBHWcJCvBg" target="_blank" rel="noopener">Discord</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside id="sidebar" class="sidebar" aria-label="Guide sections">
+      <div class="nav-group-label">Core Guide</div>
+      <button class="nav-item active" data-section="overview"><span>Overview &amp; Getting Started</span><span class="nav-badge">1.2.3</span></button>
+      <button class="nav-item" data-section="players"><span>Player's Guide &amp; Valkyries</span><span class="nav-badge">v1.2.2</span></button>
+      <button class="nav-item" data-section="professions"><span>Professions &amp; XP Curve</span><span class="nav-badge">23</span></button>
+
+      <div class="nav-group-label">World &amp; Companions</div>
+      <button class="nav-item" data-section="thralls"><span>Thralls, NPCs &amp; Crosswalk</span><span class="nav-badge">87</span></button>
+      <button class="nav-item" data-section="bosses"><span>Bosses &amp; Bounty Board</span><span class="nav-badge">26</span></button>
+      <button class="nav-item" data-section="pets"><span>Pets, Rocknoses &amp; Dragons</span><span class="nav-badge">40+</span></button>
+      <button class="nav-item" data-section="map"><span>Kaupangr Market &amp; Mine</span><span class="nav-badge">v1.2.2</span></button>
+
+      <div class="nav-group-label">Gear, Crafting &amp; Magic</div>
+      <button class="nav-item" data-section="benches"><span>Benches &amp; Crafts</span><span class="nav-badge">27</span></button>
+      <button class="nav-item" data-section="weapons"><span>Tools &amp; Weapons</span><span class="nav-badge">15 sets</span></button>
+      <button class="nav-item" data-section="armors"><span>Armors &amp; Stats</span><span class="nav-badge">14+</span></button>
+      <button class="nav-item" data-section="runes"><span>Runes, Rarity &amp; Gems</span><span class="nav-badge">6 gems</span></button>
+
+      <div class="nav-group-label">Server Administration</div>
+      <button class="nav-item" data-section="admin"><span>Admin Setup &amp; Commands</span><span class="nav-badge">v1.2.2</span></button>
+    </aside>
+
+    <main id="mainContent" class="main">
+      <div id="contentContainer" class="container"></div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button id="lightboxClose" class="lightbox-close" aria-label="Close preview">&times;</button>
+    <img id="lightboxImg" src="" alt="" />
+    <div id="lightboxCaption" class="lightbox-caption"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

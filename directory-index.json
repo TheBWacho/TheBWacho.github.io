@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2026-12-11T07:02:16.384Z",
+  "source": "file:///S:/DESKTOP/Sites/",
+  "totalFolders": 5,
+  "totalPages": 5,
+  "folders": [
+    {
+      "name": "BW_Sports_Ticker",
+      "displayName": "BW Sports Ticker",
+      "path": "./BW_Sports_Ticker/",
+      "pages": [
+        {
+          "title": "LivePulse Sports Scoreboard",
+          "filename": "index.html",
+          "href": "./BW_Sports_Ticker/index.html"
+        }
+      ]
+    },
+    {
+      "name": "conan_exiles_enhanced_ini_editor",
+      "displayName": "Conan Exiles Enhanced Ini Editor",
+      "path": "./conan_exiles_enhanced_ini_editor/",
+      "pages": [
+        {
+          "title": "Conan Exiles Enhanced — INI Configuration Editor",
+          "filename": "index.html",
+          "href": "./conan_exiles_enhanced_ini_editor/index.html"
+        }
+      ]
+    },
+    {
+      "name": "discord_colored_text_generator",
+      "displayName": "Discord Colored Text Generator",
+      "path": "./discord_colored_text_generator/",
+      "pages": [
+        {
+          "title": "Discord Colored Text Generator",
+          "filename": "index.html",
+          "href": "./discord_colored_text_generator/index.html"
+        }
+      ]
+    },
+    {
+      "name": "the_exiled_conquorer",
+      "displayName": "The Exiled Conquorer",
+      "path": "./the_exiled_conquorer/",
+      "pages": [
+        {
+          "title": "THE EXILED CONQUEROR",
+          "filename": "index.html",
+          "href": "./the_exiled_conquorer/index.html"
+        }
+      ]
+    },
+    {
+      "name": "WoV_Guide",
+      "displayName": "WoV Guide",
+      "path": "./WoV_Guide/",
+      "pages": [
+        {
+          "title": "Wings of Valhalla — Comprehensive Mod Guide",
+          "filename": "index.html",
+          "href": "./WoV_Guide/index.html"
+        }
+      ]
+    }
+  ]
+}
