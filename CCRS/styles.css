@@ -1,0 +1,29 @@
+/* Base font & layout refinements for CCRS Tracker */
+:root {
+--brand-red: #cd040b;
+--brand-red-dark: #a80309;
+}
+​html,
+body {
+font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+overflow-x: hidden;
+}
+​/* Remove native number input spin buttons for cleaner mobile/desktop entry */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+-webkit-appearance: none;
+margin: 0;
+}
+​input[type='number'] {
+-moz-appearance: textfield;
+}
+​/* Ensure dark-mode date/month picker icon stays crisp on dark header */
+input[type='month']::-webkit-calendar-picker-indicator {
+filter: invert(1);
+cursor: pointer;
+}
+​/* Custom dark select styling inside header */
+#shiftsLeftInput option {
+background-color: #171717;
+color: #ffffff;
+}
