@@ -1,13 +1,37 @@
 /**
  * CCRS Tracker — Standalone GitHub Pages Application
- * Supports browser localStorage out of the box plus optional Google Sign-In (GIS).
+ * LocalStorage Default + Firebase Auth & Firestore Multi-Device Sync
  */
 
-const BASE_STORAGE_KEY = 'ccrs_tracker_state_v1';
-const GOOGLE_AUTH_META_KEY = 'ccrs_google_auth_meta_v1';
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+  signOut,
+  onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  onSnapshot
+} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-// Optional: Hardcode your Google OAuth Web Client ID here so visitors don't have to enter it
-const DEFAULT_GOOGLE_CLIENT_ID = '';
+// Hardcoded Firebase Web App config for automatic multi-device sync
+const DEFAULT_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBjZ2AWaP6kNZE7uNKofQ_Kj9Z8nMC6XbY",
+  authDomain: "ccrs-tracker-f7194.firebaseapp.com",
+  projectId: "ccrs-tracker-f7194",
+  storageBucket: "ccrs-tracker-f7194.firebasestorage.app",
+  messagingSenderId: "1063005345635",
+  appId: "1:1063005345635:web:cee1016ce484149abc2556"
+};
+
+const BASE_STORAGE_KEY = 'ccrs_tracker_state_v1';
+const FIREBASE_CONFIG_STORAGE_KEY = 'ccrs_firebase_config_v1';
 
 // Default rows matching the 3 CCRS Pay Table Components
 const DEFAULT_METRICS = [
@@ -16,62 +40,63 @@ const DEFAULT_METRICS = [
   { id: 'comp3', cellRef: 'Component 3', name: 'Adj. Services', target: '1000', progress: '400', incentive: '300' }
 ];
 
-// Read optional Google session/client config from localStorage
-function getGoogleAuthMeta() {
+// Firebase Runtime State
+let firebaseApp = null;
+let firebaseAuth = null;
+let firebaseDb = null;
+let currentFirebaseUser = null;
+let unsubscribeSnapshot = null;
+let cloudSaveDebounce = null;
+let isApplyingRemoteUpdate = false;
+
+// Load Firebase config from hardcoded constant or localStorage
+function getStoredFirebaseConfig() {
+  if (DEFAULT_FIREBASE_CONFIG && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
+    return DEFAULT_FIREBASE_CONFIG;
+  }
   try {
-    const raw = localStorage.getItem(GOOGLE_AUTH_META_KEY);
+    const raw = localStorage.getItem(FIREBASE_CONFIG_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      return {
-        clientId: parsed.clientId || DEFAULT_GOOGLE_CLIENT_ID,
-        googleSub: parsed.googleSub || '',
-        googleEmail: parsed.googleEmail || '',
-        googleName: parsed.googleName || ''
-      };
+      if (parsed && parsed.apiKey && parsed.projectId) {
+        return parsed;
+      }
     }
   } catch (e) {
-    // Ignore storage errors
+    // Ignore parse/storage errors
   }
-  return {
-    clientId: DEFAULT_GOOGLE_CLIENT_ID,
-    googleSub: '',
-    googleEmail: '',
-    googleName: ''
-  };
+  return null;
 }
 
-function saveGoogleAuthMeta(meta) {
+// Parse pasted Firebase config (accepts either pure JSON or JS object snippet from Firebase Console)
+function parseFirebaseConfigInput(rawText) {
+  const trimmed = (rawText || '').trim();
+  if (!trimmed) return null;
+
   try {
-    localStorage.setItem(GOOGLE_AUTH_META_KEY, JSON.stringify(meta));
+    return JSON.parse(trimmed);
   } catch (e) {
-    // Ignore storage errors
+    // Attempt to extract object literal if user pasted `const firebaseConfig = { ... };`
+    const firstBrace = trimmed.indexOf('{');
+    const lastBrace = trimmed.lastIndexOf('}');
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      const objSlice = trimmed.slice(firstBrace, lastBrace + 1);
+      const jsonified = objSlice
+        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+        .replace(/'/g, '"')
+        .replace(/,\s*}/g, '}');
+      return JSON.parse(jsonified);
+    }
+    throw e;
   }
 }
 
-// Active storage key isolates data per Google account if signed in, or uses default local profile
+// Active localStorage key isolates offline cache per signed-in user
 function getActiveStorageKey() {
-  const meta = getGoogleAuthMeta();
-  if (meta.googleSub) {
-    return `${BASE_STORAGE_KEY}_google_${meta.googleSub}`;
+  if (currentFirebaseUser && currentFirebaseUser.uid) {
+    return `${BASE_STORAGE_KEY}_fb_${currentFirebaseUser.uid}`;
   }
   return BASE_STORAGE_KEY;
-}
-
-// Decode JWT payload from Google Identity Services credential
-function parseJwtPayload(token) {
-  try {
-    const base64Url = token.split('.')[1];
-    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-    const jsonPayload = decodeURIComponent(
-      atob(base64)
-        .split('')
-        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-        .join('')
-    );
-    return JSON.parse(jsonPayload);
-  } catch (e) {
-    return null;
-  }
 }
 
 // Detect name from URL query (?user= or ?name=)
@@ -96,6 +121,8 @@ function formatHeaderTitle(userName) {
 function updateHeaderIdentity() {
   const titleEl = document.getElementById('trackerTitle');
   const badgeTextEl = document.getElementById('accountBadgeText');
+  const headerGoogleBtn = document.getElementById('headerGoogleSignInBtn');
+  const headerGoogleBtnText = document.getElementById('headerGoogleBtnText');
   const titleText = formatHeaderTitle(appState.userName);
 
   if (titleEl) {
@@ -103,120 +130,258 @@ function updateHeaderIdentity() {
   }
   document.title = titleText;
 
-  const meta = getGoogleAuthMeta();
   if (badgeTextEl) {
-    if (meta.googleEmail) {
+    if (currentFirebaseUser) {
       badgeTextEl.textContent = (appState.userName && appState.userName.trim())
-        ? `${appState.userName.trim()} (Google)`
-        : meta.googleEmail;
+        ? `${appState.userName.trim()} (Synced)`
+        : (currentFirebaseUser.email || 'Synced');
     } else {
       badgeTextEl.textContent = (appState.userName && appState.userName.trim())
         ? appState.userName.trim()
-        : 'Set Name / Sign In';
+        : 'Set Name';
+    }
+  }
+
+  if (headerGoogleBtn && headerGoogleBtnText) {
+    if (currentFirebaseUser) {
+      headerGoogleBtnText.textContent = 'Synced';
+      headerGoogleBtn.classList.remove('bg-white', 'text-neutral-900', 'border-neutral-300');
+      headerGoogleBtn.classList.add('bg-emerald-950', 'text-emerald-200', 'border-emerald-700');
+    } else {
+      headerGoogleBtnText.textContent = 'Sign in';
+      headerGoogleBtn.classList.remove('bg-emerald-950', 'text-emerald-200', 'border-emerald-700');
+      headerGoogleBtn.classList.add('bg-white', 'text-neutral-900', 'border-neutral-300');
     }
   }
 }
 
 function refreshProfileModalAuthUI() {
-  const meta = getGoogleAuthMeta();
+  const cfg = getStoredFirebaseConfig();
   const statusBadge = document.getElementById('googleAuthStatusBadge');
   const signedInBox = document.getElementById('googleSignedInBox');
   const accountNameEl = document.getElementById('googleAccountName');
   const accountEmailEl = document.getElementById('googleAccountEmail');
   const storageDisplay = document.getElementById('syncUserIdDisplay');
-  const clientIdInput = document.getElementById('googleClientIdInput');
-  const hintEl = document.getElementById('googleClientIdHint');
+  const configInput = document.getElementById('firebaseConfigInput');
+  const hintEl = document.getElementById('firebaseConfigHint');
+  const modalSignInBtn = document.getElementById('modalGoogleSignInBtn');
 
-  if (clientIdInput && !clientIdInput.value && meta.clientId) {
-    clientIdInput.value = meta.clientId;
+  if (configInput && !configInput.value && cfg) {
+    configInput.value = JSON.stringify(cfg, null, 2);
   }
 
-  if (meta.googleSub) {
+  if (currentFirebaseUser) {
     if (statusBadge) {
-      statusBadge.textContent = 'Google Signed In';
+      statusBadge.textContent = 'Cloud Synced';
       statusBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
     }
     if (signedInBox) signedInBox.classList.remove('hidden');
-    if (accountNameEl) accountNameEl.textContent = meta.googleName || 'Google User';
-    if (accountEmailEl) accountEmailEl.textContent = meta.googleEmail || '';
-    if (storageDisplay) storageDisplay.textContent = `Google Profile (${meta.googleEmail || meta.googleSub})`;
+    if (modalSignInBtn) modalSignInBtn.classList.add('hidden');
+    if (accountNameEl) accountNameEl.textContent = currentFirebaseUser.displayName || 'Google User';
+    if (accountEmailEl) accountEmailEl.textContent = currentFirebaseUser.email || '';
+    if (storageDisplay) storageDisplay.textContent = `Firestore Cloud (${currentFirebaseUser.email || currentFirebaseUser.uid})`;
   } else {
     if (statusBadge) {
-      statusBadge.textContent = 'Local Mode';
+      statusBadge.textContent = cfg ? 'Ready to Sign In' : 'Local Only';
       statusBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600';
     }
     if (signedInBox) signedInBox.classList.add('hidden');
-    if (storageDisplay) storageDisplay.textContent = 'Local Browser Profile (No Sign-In)';
+    if (modalSignInBtn) modalSignInBtn.classList.remove('hidden');
+    if (storageDisplay) storageDisplay.textContent = 'Local Browser Storage (Single Device)';
   }
 
   if (hintEl) {
-    hintEl.classList.toggle('hidden', Boolean(meta.clientId));
+    hintEl.classList.toggle('hidden', Boolean(cfg));
   }
 }
 
-// Initialize Google Identity Services button when a Client ID is present
-function initGoogleSignInButton() {
-  const meta = getGoogleAuthMeta();
-  const btnContainer = document.getElementById('g_id_signin_btn');
-  if (!btnContainer) return;
+// Initialize Firebase Auth + Firestore listener when config is available
+function setupFirebaseIfConfigured() {
+  const cfg = getStoredFirebaseConfig();
+  if (!cfg) {
+    refreshProfileModalAuthUI();
+    return false;
+  }
 
-  btnContainer.innerHTML = '';
-  if (!meta.clientId) return;
+  try {
+    firebaseApp = getApps().length ? getApps()[0] : initializeApp(cfg);
+    firebaseAuth = getAuth(firebaseApp);
+    firebaseDb = getFirestore(firebaseApp);
 
-  if (window.google && window.google.accounts && window.google.accounts.id) {
-    window.google.accounts.id.initialize({
-      client_id: meta.clientId,
-      callback: handleGoogleCredentialResponse
+    // Handle mobile redirect sign-in result if popup fell back to redirect
+    getRedirectResult(firebaseAuth).catch((err) => {
+      if (err && err.code) {
+        console.warn('Redirect sign-in note:', err.code);
+      }
     });
-    window.google.accounts.id.renderButton(btnContainer, {
-      theme: 'outline',
-      size: 'medium',
-      shape: 'pill',
-      text: 'signin_with'
+
+    onAuthStateChanged(firebaseAuth, (user) => {
+      currentFirebaseUser = user || null;
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      if (currentFirebaseUser) {
+        const firstName = currentFirebaseUser.displayName
+          ? currentFirebaseUser.displayName.split(' ')[0]
+          : '';
+        if (!appState.userName && firstName) {
+          appState.userName = firstName;
+        }
+        updateHeaderIdentity();
+        refreshProfileModalAuthUI();
+        subscribeToFirestoreUserDoc(currentFirebaseUser.uid);
+      } else {
+        updateHeaderIdentity();
+        refreshProfileModalAuthUI();
+      }
     });
+
+    return true;
+  } catch (err) {
+    console.error('Firebase initialization error:', err);
+    showToast('Invalid Firebase configuration');
+    return false;
   }
 }
 
-function handleGoogleCredentialResponse(response) {
-  if (!response || !response.credential) return;
-  const payload = parseJwtPayload(response.credential);
-  if (!payload || !payload.sub) {
-    showToast('Could not verify Google account');
+// Subscribe to real-time Firestore document at users/{uid}/ccrs/tracker
+function subscribeToFirestoreUserDoc(uid) {
+  if (!firebaseDb || !uid) return;
+  const userDocRef = doc(firebaseDb, 'users', uid, 'ccrs', 'tracker');
+
+  unsubscribeSnapshot = onSnapshot(
+    userDocRef,
+    (snap) => {
+      // Ignore local pending writes so typing never loses focus
+      if (snap.metadata && snap.metadata.hasPendingWrites) return;
+
+      if (!snap.exists()) {
+        // First time signing in on this account: seed Firestore with current state
+        writeStateToFirestore(true);
+        return;
+      }
+
+      const remote = snap.data() || {};
+      isApplyingRemoteUpdate = true;
+      try {
+        const urlName = detectUrlUserName();
+        if (urlName) {
+          appState.userName = urlName;
+        } else if (typeof remote.userName === 'string' && remote.userName.trim()) {
+          appState.userName = remote.userName.trim();
+        }
+        if (remote.month) appState.month = remote.month;
+        if (remote.shiftsLeft) appState.shiftsLeft = String(remote.shiftsLeft);
+        if (Array.isArray(remote.metrics) && remote.metrics.length === 3) {
+          appState.metrics = remote.metrics.map((m, i) => ({
+            ...DEFAULT_METRICS[i],
+            ...m
+          }));
+        }
+
+        // Mirror to localStorage cache
+        localStorage.setItem(getActiveStorageKey(), JSON.stringify({
+          userName: appState.userName || '',
+          month: appState.month,
+          shiftsLeft: appState.shiftsLeft,
+          metrics: appState.metrics,
+          updatedAt: Date.now()
+        }));
+
+        const monthSelector = document.getElementById('monthSelector');
+        if (monthSelector) monthSelector.value = appState.month;
+        populateShiftsDropdown(appState.month);
+        updateHeaderIdentity();
+
+        // Never rebuild input DOM while the user is actively typing in an input box
+        const activeEl = document.activeElement;
+        const isTypingInMetric = activeEl && activeEl.classList && activeEl.classList.contains('metric-input');
+        if (!isTypingInMetric) {
+          renderTable();
+        }
+        updateSummaryViews();
+      } finally {
+        isApplyingRemoteUpdate = false;
+      }
+    },
+    (err) => {
+      console.error('Firestore sync error:', err);
+      showToast('Cloud sync permission error — check Firestore rules');
+    }
+  );
+}
+
+async function writeStateToFirestore(immediate = false) {
+  if (!firebaseDb || !currentFirebaseUser || isApplyingRemoteUpdate) return;
+
+  const performWrite = async () => {
+    try {
+      const userDocRef = doc(firebaseDb, 'users', currentFirebaseUser.uid, 'ccrs', 'tracker');
+      await setDoc(
+        userDocRef,
+        {
+          userName: appState.userName || '',
+          month: appState.month,
+          shiftsLeft: appState.shiftsLeft,
+          metrics: appState.metrics,
+          email: currentFirebaseUser.email || '',
+          updatedAt: Date.now()
+        },
+        { merge: true }
+      );
+    } catch (err) {
+      console.error('Firestore write failed:', err);
+    }
+  };
+
+  clearTimeout(cloudSaveDebounce);
+  if (immediate) {
+    await performWrite();
+  } else {
+    cloudSaveDebounce = setTimeout(performWrite, 500);
+  }
+}
+
+// Trigger Firebase Google Sign-In
+async function triggerGoogleSignIn() {
+  const cfg = getStoredFirebaseConfig();
+  if (!cfg) {
+    const accountBadgeBtn = document.getElementById('accountBadgeBtn');
+    if (accountBadgeBtn) accountBadgeBtn.click();
+    const detailsEl = document.getElementById('firebaseConfigDetails');
+    if (detailsEl) detailsEl.open = true;
+    showToast('Paste your Firebase config first to enable multi-device sync');
     return;
   }
 
-  const prevMeta = getGoogleAuthMeta();
-  const firstName = payload.given_name || (payload.name ? payload.name.split(' ')[0] : '');
-  const updatedMeta = {
-    clientId: prevMeta.clientId,
-    googleSub: payload.sub,
-    googleEmail: payload.email || '',
-    googleName: payload.name || firstName
-  };
-  saveGoogleAuthMeta(updatedMeta);
-
-  // Load existing Google-scoped state if present, otherwise carry over current numbers
-  const profileKey = getActiveStorageKey();
-  const existingProfileRaw = localStorage.getItem(profileKey);
-  if (existingProfileRaw) {
-    appState = loadInitialState();
-    if (!appState.userName && firstName) {
-      appState.userName = firstName;
-    }
-  } else if (firstName) {
-    appState.userName = firstName;
+  if (!firebaseAuth) {
+    const ok = setupFirebaseIfConfigured();
+    if (!ok || !firebaseAuth) return;
   }
 
-  const displayNameInput = document.getElementById('displayNameInput');
-  if (displayNameInput) displayNameInput.value = appState.userName || '';
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
 
-  updateHeaderIdentity();
-  populateShiftsDropdown(appState.month);
-  renderTable();
-  updateSummaryViews();
-  refreshProfileModalAuthUI();
-  saveState();
-  showToast(`Signed in as ${updatedMeta.googleName || updatedMeta.googleEmail}`);
+  try {
+    const result = await signInWithPopup(firebaseAuth, provider);
+    if (result && result.user) {
+      showToast(`Synced as ${result.user.displayName || result.user.email}`);
+    }
+  } catch (err) {
+    if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+      try {
+        await signInWithRedirect(firebaseAuth, provider);
+      } catch (redirErr) {
+        showToast('Sign-in blocked in local file mode — open via your GitHub Pages URL');
+      }
+    } else if (err && err.code === 'auth/unauthorized-domain') {
+      showToast('Add your GitHub Pages domain to Firebase Auth → Settings → Authorized domains');
+    } else if (err && err.code !== 'auth/popup-closed-by-user') {
+      showToast(`Google Sign-In error: ${err.message || err.code}`);
+    }
+  }
 }
 
 // Returns current YYYY-MM string
@@ -261,11 +426,9 @@ function getDaysLeftInMonth(monthStr) {
 // Load saved state from localStorage if available
 function loadInitialState() {
   const defaultMonth = getCurrentMonthStr();
-  const meta = getGoogleAuthMeta();
-  const defaultGoogleFirstName = meta.googleName ? meta.googleName.split(' ')[0] : '';
 
   const baseState = {
-    userName: detectUrlUserName() || defaultGoogleFirstName,
+    userName: detectUrlUserName(),
     month: defaultMonth,
     shiftsLeft: String(getDaysLeftInMonth(defaultMonth)),
     metrics: JSON.parse(JSON.stringify(DEFAULT_METRICS))
@@ -302,10 +465,11 @@ let appState = loadInitialState();
 let saveTimeout = null;
 let toastTimeout = null;
 
-// Save state cleanly to localStorage without touching active input focus
-function saveState() {
+// Save state cleanly to localStorage and sync to Firestore if signed in
+function saveState(immediateCloud = false) {
   const indicator = document.getElementById('saveIndicator');
   if (indicator) {
+    indicator.textContent = currentFirebaseUser ? 'Synced' : 'Saved';
     indicator.classList.remove('opacity-0');
     clearTimeout(saveTimeout);
     saveTimeout = setTimeout(() => {
@@ -325,6 +489,10 @@ function saveState() {
   } catch (err) {
     console.warn('Unable to save to localStorage:', err);
   }
+
+  if (currentFirebaseUser) {
+    writeStateToFirestore(immediateCloud);
+  }
 }
 
 // Show non-blocking notification toast
@@ -338,7 +506,7 @@ function showToast(message) {
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => {
     toastBox.classList.add('translate-y-16', 'opacity-0');
-  }, 2400);
+  }, 2800);
 }
 
 // Format dollar amounts cleanly
@@ -794,27 +962,28 @@ function bindEvents() {
       }));
       renderTable();
       updateSummaryViews();
-      saveState();
+      saveState(true);
       showToast('Current progress reset to $0');
     });
   }
 
   // Profile / Name Modal Controls
   const accountBadgeBtn = document.getElementById('accountBadgeBtn');
+  const headerGoogleSignInBtn = document.getElementById('headerGoogleSignInBtn');
+  const modalGoogleSignInBtn = document.getElementById('modalGoogleSignInBtn');
   const profileModal = document.getElementById('profileModal');
   const closeProfileModalBtn = document.getElementById('closeProfileModalBtn');
   const cancelProfileBtn = document.getElementById('cancelProfileBtn');
   const saveProfileBtn = document.getElementById('saveProfileBtn');
   const displayNameInput = document.getElementById('displayNameInput');
   const googleSignOutBtn = document.getElementById('googleSignOutBtn');
-  const saveGoogleClientIdBtn = document.getElementById('saveGoogleClientIdBtn');
-  const googleClientIdInput = document.getElementById('googleClientIdInput');
+  const saveFirebaseConfigBtn = document.getElementById('saveFirebaseConfigBtn');
+  const firebaseConfigInput = document.getElementById('firebaseConfigInput');
 
   const openProfileModal = () => {
     if (!profileModal) return;
     if (displayNameInput) displayNameInput.value = appState.userName || '';
     refreshProfileModalAuthUI();
-    initGoogleSignInButton();
     profileModal.classList.remove('hidden');
     profileModal.classList.add('flex');
     if (displayNameInput) displayNameInput.focus();
@@ -827,32 +996,56 @@ function bindEvents() {
   };
 
   if (accountBadgeBtn) accountBadgeBtn.addEventListener('click', openProfileModal);
+  if (headerGoogleSignInBtn) {
+    headerGoogleSignInBtn.addEventListener('click', () => {
+      if (currentFirebaseUser) {
+        openProfileModal();
+      } else {
+        triggerGoogleSignIn();
+      }
+    });
+  }
+  if (modalGoogleSignInBtn) {
+    modalGoogleSignInBtn.addEventListener('click', triggerGoogleSignIn);
+  }
   if (closeProfileModalBtn) closeProfileModalBtn.addEventListener('click', closeProfileModal);
   if (cancelProfileBtn) cancelProfileBtn.addEventListener('click', closeProfileModal);
 
-  if (saveGoogleClientIdBtn) {
-    saveGoogleClientIdBtn.addEventListener('click', () => {
-      const newClientId = googleClientIdInput ? googleClientIdInput.value.trim() : '';
-      const meta = getGoogleAuthMeta();
-      saveGoogleAuthMeta({ ...meta, clientId: newClientId });
-      refreshProfileModalAuthUI();
-      initGoogleSignInButton();
-      showToast(newClientId ? 'Google Client ID applied' : 'Google Client ID cleared');
+  if (saveFirebaseConfigBtn) {
+    saveFirebaseConfigBtn.addEventListener('click', () => {
+      const raw = firebaseConfigInput ? firebaseConfigInput.value.trim() : '';
+      if (!raw) {
+        localStorage.removeItem(FIREBASE_CONFIG_STORAGE_KEY);
+        refreshProfileModalAuthUI();
+        showToast('Firebase config cleared');
+        return;
+      }
+      try {
+        const parsed = parseFirebaseConfigInput(raw);
+        if (!parsed || !parsed.apiKey || !parsed.projectId) {
+          showToast('Missing apiKey or projectId in Firebase config');
+          return;
+        }
+        localStorage.setItem(FIREBASE_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
+        setupFirebaseIfConfigured();
+        refreshProfileModalAuthUI();
+        showToast('Firebase configured! Click Sign in with Google');
+      } catch (e) {
+        showToast('Could not parse Firebase config JSON');
+      }
     });
   }
 
   if (googleSignOutBtn) {
-    googleSignOutBtn.addEventListener('click', () => {
-      const meta = getGoogleAuthMeta();
-      saveGoogleAuthMeta({
-        clientId: meta.clientId,
-        googleSub: '',
-        googleEmail: '',
-        googleName: ''
-      });
-      if (window.google && window.google.accounts && window.google.accounts.id) {
-        window.google.accounts.id.disableAutoSelect();
+    googleSignOutBtn.addEventListener('click', async () => {
+      if (firebaseAuth) {
+        try {
+          await signOut(firebaseAuth);
+        } catch (e) {
+          // Ignore sign-out errors
+        }
       }
+      currentFirebaseUser = null;
       appState = loadInitialState();
       if (displayNameInput) displayNameInput.value = appState.userName || '';
       updateHeaderIdentity();
@@ -860,8 +1053,7 @@ function bindEvents() {
       renderTable();
       updateSummaryViews();
       refreshProfileModalAuthUI();
-      initGoogleSignInButton();
-      showToast('Signed out — switched to local storage');
+      showToast('Signed out — using local storage');
     });
   }
 
@@ -870,7 +1062,7 @@ function bindEvents() {
       const newName = displayNameInput ? displayNameInput.value.trim() : '';
       appState.userName = newName;
       updateHeaderIdentity();
-      saveState();
+      saveState(true);
       closeProfileModal();
       showToast(newName ? `Updated header for ${newName}` : 'Header reset to default');
     });
@@ -892,4 +1084,5 @@ window.addEventListener('DOMContentLoaded', () => {
   renderTable();
   updateSummaryViews();
   bindEvents();
+  setupFirebaseIfConfigured();
 });

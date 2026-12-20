@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BWacho — Projects & Tools Hub</title>
+  <title>BWacho — Projects &amp; Tools Hub</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -81,8 +81,19 @@
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font: inherit;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
       cursor: pointer;
       user-select: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .toggle:hover {
+      border-color: var(--accent);
     }
 
     .grid {
@@ -171,4 +182,84 @@
   <div class="container">
     <header>
       <h1>BWacho Hub</h1>
-      <p>Central index for standalone web apps, Conan Exiles Enhanced
+      <p>Central index for standalone web apps, Conan Exiles Enhanced INI tools, and related projects.</p>
+    </header>
+
+    <div class="section-head">
+      <h2>Projects</h2>
+      <div class="controls">
+        <span>Filter:</span>
+        <input type="search" placeholder="Search projects" aria-label="Filter projects" />
+        <button type="button" class="toggle" id="sort-btn">▾ Sort: A–Z</button>
+      </div>
+    </div>
+
+    <div class="grid" id="grid">
+      <a class="card" href="bw-sports-ticker/index.html">
+        <h3>BW Sports Ticker</h3>
+        <p>Live sports ticker overlay for streams and broadcasts.</p>
+        <div class="meta"><span class="badge pages">Web App</span><span>Open</span></div>
+      </a>
+      <a class="card" href="ccrs/index.html">
+        <h3>CCRS</h3>
+        <p>Tooling and resources for the CCRS project.</p>
+        <div class="meta"><span class="badge repo">Repo</span><span>Open</span></div>
+      </a>
+      <a class="card" href="conan-exiles-enhanced-ini-editor/index.html">
+        <h3>Conan Exiles Enhanced INI Editor</h3>
+        <p>Editor for Conan Exiles Enhanced INI configuration files.</p>
+        <div class="meta"><span class="badge pages">Web App</span><span>Open</span></div>
+      </a>
+      <a class="card" href="discord-colored-text-generator/index.html">
+        <h3>Discord Colored Text Generator</h3>
+        <p>Generate color-coded text for Discord messages.</p>
+        <div class="meta"><span class="badge pages">Web App</span><span>Open</span></div>
+      </a>
+      <a class="card" href="the-exiled-conquorer/index.html">
+        <h3>The Exiled Conquorer</h3>
+        <p>Reference and tools for The Exiled Conquorer.</p>
+        <div class="meta"><span class="badge repo">Repo</span><span>Open</span></div>
+      </a>
+      <a class="card" href="wov-guide/index.html">
+        <h3>WoV Guide</h3>
+        <p>Guide and companion resources for WoV.</p>
+        <div class="meta"><span class="badge pages">Web App</span><span>Open</span></div>
+      </a>
+    </div>
+
+    <footer>
+      <span>&copy; 2026 BWacho</span>
+      <a href="https://github.com/TheBWacho" target="_blank" rel="noopener">GitHub</a>
+    </footer>
+  </div>
+
+  <script>
+    const input = document.querySelector('input[type="search"]');
+    const grid = document.getElementById('grid');
+    const sortBtn = document.getElementById('sort-btn');
+    let ascending = true;
+
+    input.addEventListener('input', () => {
+      const term = input.value.toLowerCase();
+      grid.querySelectorAll('.card').forEach(card => {
+        const match = card.textContent.toLowerCase().includes(term);
+        card.style.display = match ? '' : 'none';
+      });
+    });
+
+    sortBtn.addEventListener('click', () => {
+      ascending = !ascending;
+      const cards = Array.from(grid.querySelectorAll('.card'));
+
+      cards.sort((a, b) => {
+        const titleA = a.querySelector('h3').textContent.trim();
+        const titleB = b.querySelector('h3').textContent.trim();
+        return ascending ? titleA.localeCompare(titleB) : titleB.localeCompare(titleA);
+      });
+
+      cards.forEach(card => grid.appendChild(card));
+      sortBtn.textContent = ascending ? '▾ Sort: A–Z' : '▴ Sort: Z–A';
+    });
+  </script>
+</body>
+</html>

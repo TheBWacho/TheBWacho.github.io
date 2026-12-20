@@ -706,6 +706,8 @@
                         </button>
                         <span class="text-xs text-[#949ba4] hidden sm:inline">|</span>
                         <span class="text-xs text-[#949ba4]">Select text and click any style or swatch above</span>
+                        <span id="limitNote" class="hidden text-[11px] font-semibold text-[#fa777c]">Over 4000 — Discord will truncate</span>
+                        <span id="charCount" class="sr-only" aria-live="polite"></span>
                     </div>
                 </div>
 
@@ -716,9 +718,18 @@
 
             <!-- Action Bar & Inspector Toggles -->
             <section class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
-                <button class="button copy w-full sm:w-auto">Copy text as Discord formatted</button>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="copyBtn" class="button copy w-full sm:w-auto">Copy text as Discord formatted</button>
+                    <label class="flex items-center gap-2 text-xs text-[#b5bac1] cursor-pointer select-none" title="Include the ```ansi code fence in the copied output">
+                        <input type="checkbox" id="fenceToggle" checked class="accent-[#5865f2] rounded cursor-pointer">
+                        Include <code class="font-mono text-[#949ba4]">```ansi</code> fence
+                    </label>
+                </div>
 
                 <div class="flex flex-wrap items-center gap-2">
+                    <button id="importToggleBtn" type="button" class="button bg-[#2b2d31] hover:bg-[#35373c] text-xs text-[#b5bac1] border border-white/5">
+                        Import ANSI
+                    </button>
                     <button id="toggleSupportMatrixBtn" type="button" class="button bg-[#2b2d31] hover:bg-[#35373c] text-xs text-[#b5bac1] border border-white/5">
                         ANSI Support Matrix &amp; Reference
                     </button>
@@ -735,6 +746,25 @@
                     <span class="text-[11px] text-[#949ba4]">Auto-updates as you edit</span>
                 </div>
                 <textarea id="rawAnsiOutput" readonly rows="5" class="w-full bg-[#1e1f22] text-[#dbdee1] font-mono text-xs p-3 rounded border border-white/5 focus:outline-none focus:border-[#5865f2] resize-y"></textarea>
+            </section>
+
+            <!-- Collapsible ANSI Import -->
+            <section id="importDrawer" class="hidden dc-panel rounded-lg p-3.5 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="dc-section-label">Import ANSI Code</span>
+                    <button id="closeImportBtn" type="button" class="text-[11px] text-[#949ba4] hover:text-[#f2f3f5]">Close</button>
+                </div>
+                <textarea id="importInput" rows="5" spellcheck="false" placeholder="Paste text containing ESC [ ... m sequences (for example: ESC[1mESC[31mHelloESC[0m). Literal \x1b[31m text is also accepted." class="w-full bg-[#1e1f22] text-[#dbdee1] font-mono text-xs p-3 rounded border border-white/5 focus:outline-none focus:border-[#5865f2] resize-y"></textarea>
+                <div id="importStatus" class="text-[11px] text-[#949ba4]"></div>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="importConfirmBtn" type="button" class="button copy text-xs py-1 px-3 min-h-[30px]">Import into editor</button>
+                    <label class="flex items-center gap-2 text-[11px] text-[#b5bac1] cursor-pointer">
+                        <input type="radio" id="importModeReplace" name="importMode" value="replace" checked> Replace
+                    </label>
+                    <label class="flex items-center gap-2 text-[11px] text-[#b5bac1] cursor-pointer">
+                        <input type="radio" id="importModeAppend" name="importMode" value="append"> Append at end
+                    </label>
+                </div>
             </section>
 
             <!-- Collapsible Discord ANSI Cross-Check Matrix & Reference -->
@@ -811,7 +841,17 @@
 
     <script type="text/javascript">
         const textarea = document.querySelector("#textarea");
-        const copybtn = document.querySelector(".button.copy");
+        const copybtn = document.querySelector("#copyBtn");
+        const fenceToggle = document.querySelector("#fenceToggle");
+        const charCount = document.querySelector("#charCount");
+        const limitNote = document.querySelector("#limitNote");
+        const importDrawer = document.querySelector("#importDrawer");
+        const importToggleBtn = document.querySelector("#importToggleBtn");
+        const closeImportBtn = document.querySelector("#closeImportBtn");
+        const importInput = document.querySelector("#importInput");
+        const importStatus = document.querySelector("#importStatus");
+        const importConfirmBtn = document.querySelector("#importConfirmBtn");
+        const importModeAppend = document.querySelector("#importModeAppend");
         const tooltip = document.querySelector(".tooltip");
         const fgCheck = document.querySelector("#fgCheck");
         const themeSelect = document.querySelector("#theme");
@@ -837,7 +877,7 @@
             const isHidden = rawAnsiDrawer.classList.toggle("hidden");
             toggleRawBtn.innerText = isHidden ? "Show Raw ANSI Code" : "Hide Raw ANSI Code";
             if (!isHidden) {
-                rawAnsiOutput.value = getANSIResult();
+                rawAnsiOutput.value = buildANSI(fenceToggle.checked);
             }
         });
 
@@ -978,6 +1018,47 @@
         const gradientColors = ["#FD9855", "#D161A2"];
         const zebraColors = ["#A35454", "#FFB2B2"];
 
+        // ==========================================================================
+        // Preferences persistence (theme, compact effects, gradient/zebra colors)
+        // ==========================================================================
+        const PREFS_KEY = "discord-colored-text-prefs";
+
+        function loadPrefs() {
+            try {
+                const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+                if (prefs.theme && Array.from(themeSelect.options).some((o) => o.value === prefs.theme)) {
+                    themeSelect.value = prefs.theme;
+                    syncPreviewTheme();
+                }
+                if (typeof prefs.compact256 === "boolean") fxCompact256.checked = prefs.compact256;
+                if (Array.isArray(prefs.gradient) && prefs.gradient.length === 2) {
+                    gradientColors[0] = prefs.gradient[0];
+                    gradientColors[1] = prefs.gradient[1];
+                }
+                if (Array.isArray(prefs.zebra) && prefs.zebra.length === 2) {
+                    zebraColors[0] = prefs.zebra[0];
+                    zebraColors[1] = prefs.zebra[1];
+                }
+                updateFxBtns();
+            } catch (e) { /* ignore corrupt or unavailable storage */ }
+        }
+
+        function savePrefs() {
+            try {
+                localStorage.setItem(PREFS_KEY, JSON.stringify({
+                    theme: themeSelect.value,
+                    compact256: fxCompact256.checked,
+                    gradient: gradientColors,
+                    zebra: zebraColors
+                }));
+            } catch (e) { /* ignore storage failures */ }
+        }
+
+        document.addEventListener("change", savePrefs);
+        document.addEventListener("input", (event) => {
+            if (event.target.matches("input[type=color], input[type=checkbox], select")) savePrefs();
+        });
+
         let textareaHadPaste = false;
         textarea.onpaste = () => textareaHadPaste = true;
 
@@ -1019,12 +1100,20 @@
         }
 
         function updateTextLength() {
-            const result = getANSIResult();
-            const newLength = result.length;
+            const body = getANSIBody();
+            const newLength = body.length;
             textarea.dataset.len = newLength;
             textarea.dataset.lim = Math.floor(newLength / 2000);
+            const raw = buildANSI(fenceToggle.checked);
             if (!rawAnsiDrawer.classList.contains("hidden")) {
-                rawAnsiOutput.value = result;
+                rawAnsiOutput.value = raw;
+            }
+            const limit = newLength <= 2000 ? 2000 : 4000;
+            if (charCount) {
+                charCount.textContent = `${newLength} of ${limit} characters — ${Math.max(0, limit - newLength)} remaining${newLength > 2000 ? " (Nitro 4000)" : ""}`;
+            }
+            if (limitNote) {
+                limitNote.classList.toggle("hidden", newLength <= 4000);
             }
         }
 
@@ -1046,6 +1135,38 @@
                 document.execCommand('insertLineBreak');
                 event.preventDefault();
             }
+        });
+
+        // Wrap the current selection in an ANSI style span (Ctrl/Cmd + B/I/U/S)
+        function wrapSelectionWithClass(className) {
+            const selection = window.getSelection();
+            if (!selection.rangeCount || selection.isCollapsed) return false;
+            const range = selection.getRangeAt(0);
+            if (!textarea.contains(range.commonAncestorContainer)) return false;
+            const text = selection.toString();
+            if (!text) return false;
+            if (range.cloneContents().querySelector(".button")) return false;
+
+            range.deleteContents();
+            const span = document.createElement("span");
+            span.className = className;
+            span.textContent = text;
+            range.insertNode(span);
+            range.selectNodeContents(span);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            updateTextLength();
+            return true;
+        }
+
+        const styleShortcutClasses = { b: "ansi-1", i: "ansi-3", u: "ansi-4", s: "ansi-9" };
+        document.addEventListener("keydown", (event) => {
+            if (document.activeElement !== textarea) return;
+            if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+            const className = styleShortcutClasses[event.key.toLowerCase()];
+            if (!className) return;
+            event.preventDefault();
+            wrapSelectionWithClass(className);
         });
 
         // Preserve text selection when clicking Foreground / Background toggle
@@ -1076,22 +1197,82 @@
             tooltip.style.display = "none";
         }
 
+        // Remove all element wrappers from a fragment, keeping text and line breaks
+        function deepUnwrap(root) {
+            const elements = [...root.querySelectorAll("*")];
+            for (const el of elements) {
+                if (el.tagName === "BR") {
+                    el.replaceWith(document.createTextNode("\n"));
+                    continue;
+                }
+                if (el.parentNode) el.replaceWith(...el.childNodes);
+            }
+        }
+
+        // Replace the selection with plain text while preserving formatting outside it
+        function resetSelectionFormatting() {
+            const selection = window.getSelection();
+            if (!selection.rangeCount || selection.isCollapsed) return false;
+            const range = selection.getRangeAt(0);
+            if (!textarea.contains(range.commonAncestorContainer)) return false;
+
+            let common = range.commonAncestorContainer;
+            if (common.nodeType === Node.TEXT_NODE) common = common.parentElement;
+            if (!common || common === textarea || !textarea.contains(common)) {
+                const frag = range.cloneContents();
+                deepUnwrap(frag);
+                range.deleteContents();
+                range.insertNode(frag);
+                range.collapse(false);
+                selection.removeAllRanges();
+                selection.addRange(range);
+                return true;
+            }
+
+            const before = document.createRange();
+            before.setStart(common, 0);
+            before.setEnd(range.startContainer, range.startOffset);
+            const after = document.createRange();
+            after.setStart(range.endContainer, range.endOffset);
+            after.setEnd(common, common.childNodes.length);
+
+            const selectedFrag = range.cloneContents();
+            deepUnwrap(selectedFrag);
+
+            const frag = document.createDocumentFragment();
+            const beforeFrag = before.cloneContents();
+            const beforeWrap = common.cloneNode(false);
+            while (beforeFrag.firstChild) beforeWrap.appendChild(beforeFrag.firstChild);
+            if (beforeWrap.childNodes.length) frag.appendChild(beforeWrap);
+
+            for (const node of [...selectedFrag.childNodes]) frag.appendChild(node);
+
+            const afterFrag = after.cloneContents();
+            const afterWrap = common.cloneNode(false);
+            while (afterFrag.firstChild) afterWrap.appendChild(afterFrag.firstChild);
+            if (afterWrap.childNodes.length) frag.appendChild(afterWrap);
+
+            const lastInserted = frag.lastChild;
+            const parent = common.parentNode;
+            if (!parent) return false;
+            parent.replaceChild(frag, common);
+
+            if (lastInserted) {
+                const caret = document.createRange();
+                caret.setStartAfter(lastInserted);
+                caret.collapse(true);
+                selection.removeAllRanges();
+                selection.addRange(caret);
+            }
+            return true;
+        }
+
         function setupColorBtn(btn) {
             btn.onclick = () => {
                 if (btn.dataset.ansi === "0") {
                     const selection = window.getSelection();
-                    if (selection.rangeCount > 0 && !selection.isCollapsed && textarea.contains(selection.anchorNode)) {
-                        const range = selection.getRangeAt(0);
-                        const plainText = selection.toString();
-                        range.deleteContents();
-                        const textNode = document.createTextNode(plainText);
-                        range.insertNode(textNode);
-                        range.selectNodeContents(textNode);
-                        selection.removeAllRanges();
-                        selection.addRange(range);
-                    } else {
-                        textarea.innerText = textarea.innerText;
-                    }
+                    const hasSelection = selection.rangeCount > 0 && !selection.isCollapsed && textarea.contains(selection.anchorNode);
+                    if (hasSelection) resetSelectionFormatting();
                     updateTextLength();
                     return;
                 }
@@ -1382,134 +1563,296 @@
         document.getElementById("loadTestSuiteBtn2").addEventListener("click", loadVerifiedTestSuite);
 
         // ==========================================================================
+        // ANSI IMPORT: parse ESC [ ... m sequences into editor spans
+        // ==========================================================================
+        function ansiResetState(state) {
+            state.bold = false;
+            state.italic = false;
+            state.underline = false;
+            state.strike = false;
+            state.fg = null;
+            state.bg = null;
+        }
+
+        function ansiApplySGR(state, params) {
+            if (params === "" || params === "0") {
+                ansiResetState(state);
+                return;
+            }
+            const nums = params.split(";").map((p) => {
+                const n = parseInt(p, 10);
+                return Number.isFinite(n) ? n : 0;
+            });
+
+            for (let i = 0; i < nums.length; i++) {
+                const n = nums[i];
+                if (n === 0) { ansiResetState(state); continue; }
+                if (n === 1) { state.bold = true; continue; }
+                if (n === 2) { continue; }
+                if (n === 3) { state.italic = true; continue; }
+                if (n === 4) { state.underline = true; continue; }
+                if (n === 5 || n === 6) { continue; }
+                if (n === 7) { continue; }
+                if (n === 8) { continue; }
+                if (n === 9) { state.strike = true; continue; }
+                if (n === 22) { state.bold = false; continue; }
+                if (n === 23) { state.italic = false; continue; }
+                if (n === 24) { state.underline = false; continue; }
+                if (n === 29) { state.strike = false; continue; }
+                if (n === 39) { state.fg = null; continue; }
+                if (n === 49) { state.bg = null; continue; }
+                if (n >= 30 && n <= 37) { state.fg = { type: "std", code: n }; continue; }
+                if (n >= 40 && n <= 47) { state.bg = { type: "std", code: n }; continue; }
+                if (n >= 90 && n <= 97) { state.fg = { type: "256", id: n - 90 + 8 }; continue; }
+                if (n >= 100 && n <= 107) { state.bg = { type: "256", id: n - 100 + 8 }; continue; }
+                if (n === 38 || n === 48) {
+                    const isFg = n === 38;
+                    if (nums[i + 1] === 5 && nums[i + 2] != null) {
+                        const color = { type: "256", id: Math.max(0, Math.min(255, nums[i + 2])) };
+                        if (isFg) state.fg = color; else state.bg = color;
+                        i += 2;
+                    } else if (nums[i + 1] === 2 && nums[i + 4] != null) {
+                        const color = {
+                            type: "rgb",
+                            r: Math.max(0, Math.min(255, nums[i + 2])),
+                            g: Math.max(0, Math.min(255, nums[i + 3])),
+                            b: Math.max(0, Math.min(255, nums[i + 4]))
+                        };
+                        if (isFg) state.fg = color; else state.bg = color;
+                        i += 4;
+                    }
+                }
+            }
+        }
+
+        function ansiWrapColor(node, color, isFg) {
+            const span = document.createElement("span");
+            if (color.type === "std") {
+                span.className = `ansi-${color.code}`;
+            } else if (color.type === "256") {
+                span.className = "ansi-256";
+                span.dataset.ansi256 = String(color.id);
+                span.dataset.fg = isFg ? "1" : "0";
+            } else if (color.type === "rgb") {
+                span.className = "ansi-rgb";
+                const r = Math.max(0, Math.min(255, color.r));
+                const g = Math.max(0, Math.min(255, color.g));
+                const b = Math.max(0, Math.min(255, color.b));
+                span.dataset.hex = "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+                span.dataset.fg = isFg ? "1" : "0";
+            }
+            span.appendChild(node);
+            return span;
+        }
+
+        function ansiWrapStyle(node, className) {
+            const span = document.createElement("span");
+            span.className = className;
+            span.appendChild(node);
+            return span;
+        }
+
+        function ansiBuildNode(state, text) {
+            let node = document.createTextNode(text);
+            if (state.fg) node = ansiWrapColor(node, state.fg, true);
+            if (state.bg) node = ansiWrapColor(node, state.bg, false);
+            if (state.strike) node = ansiWrapStyle(node, "ansi-9");
+            if (state.underline) node = ansiWrapStyle(node, "ansi-4");
+            if (state.italic) node = ansiWrapStyle(node, "ansi-3");
+            if (state.bold) node = ansiWrapStyle(node, "ansi-1");
+            return node;
+        }
+
+        function parseAnsiText(text) {
+            const frag = document.createDocumentFragment();
+            const regex = /\u001b\[([0-9;]*)m/g;
+            const state = { bold: false, italic: false, underline: false, strike: false, fg: null, bg: null };
+            let last = 0;
+            let match;
+            while ((match = regex.exec(text)) !== null) {
+                if (match.index > last) frag.appendChild(ansiBuildNode(state, text.slice(last, match.index)));
+                ansiApplySGR(state, match[1]);
+                last = regex.lastIndex;
+            }
+            if (last < text.length) frag.appendChild(ansiBuildNode(state, text.slice(last)));
+            return frag;
+        }
+
+        function runAnsiImport() {
+            let text = importInput.value;
+            if (!text) {
+                importStatus.textContent = "Paste some ANSI code first.";
+                return;
+            }
+            if (!text.includes("\u001b")) {
+                text = text.replace(/\\x1b\[/gi, "\u001b[").replace(/\\u001b\[/gi, "\u001b[");
+            }
+            const frag = parseAnsiText(text);
+            if (!frag.textContent.length && !frag.querySelector("span")) {
+                importStatus.textContent = "No text or ANSI sequences found.";
+                return;
+            }
+            if (importModeAppend.checked) {
+                textarea.appendChild(frag);
+            } else {
+                textarea.innerHTML = "";
+                textarea.appendChild(frag);
+            }
+            updateTextLength();
+            importStatus.textContent = `Imported ${frag.textContent.length} characters${importModeAppend.checked ? " (appended)" : " (replaced)"}.`;
+        }
+
+        importToggleBtn.addEventListener("click", () => {
+            importDrawer.classList.toggle("hidden");
+        });
+        closeImportBtn.addEventListener("click", () => importDrawer.classList.add("hidden"));
+        importConfirmBtn.addEventListener("click", runAnsiImport);
+
+        // ==========================================================================
         // ANSI COMPILER & OPTIMIZATION ENGINE (Supports Standard, 256-Color, & 24-Bit RGB)
         // ==========================================================================
-        let lastChange;
-        let styleReset = false;
-        const ENABLE_OPTIMIZE = true;
 
-        function nodesToANSI(nodes, states) {
-            let text = "";
+        function ansiColorKey(color) {
+            if (!color) return "";
+            if (color.type === "rgb") return `rgb:${color.r},${color.g},${color.b}`;
+            if (color.type === "256") return `256:${color.id}`;
+            return `std:${color.code}`;
+        }
+
+        function ansiColorParams(color, isBg) {
+            const base = isBg ? 48 : 38;
+            if (color.type === "std") return [color.code];
+            if (color.type === "256") return [base, 5, color.id];
+            return [base, 2, color.r, color.g, color.b];
+        }
+
+        function ansiTransition(from, to) {
+            const codes = [];
+            for (const style of to.styles) if (!from.styles.has(style)) codes.push(style);
+            for (const style of from.styles) if (!to.styles.has(style)) {
+                if (style === 1) codes.push(22);
+                else if (style === 3) codes.push(23);
+                else if (style === 4) codes.push(24);
+                else if (style === 9) codes.push(29);
+            }
+            if (ansiColorKey(from.fg) !== ansiColorKey(to.fg)) {
+                codes.push(...(to.fg ? ansiColorParams(to.fg, false) : [39]));
+            }
+            if (ansiColorKey(from.bg) !== ansiColorKey(to.bg)) {
+                codes.push(...(to.bg ? ansiColorParams(to.bg, true) : [49]));
+            }
+            return codes.length ? `\x1b[${codes.join(";")}m` : "";
+        }
+
+        function ansiStateCode(state) {
+            const codes = [];
+            for (const style of state.styles) codes.push(style);
+            if (state.fg) codes.push(...ansiColorParams(state.fg, false));
+            else codes.push(39);
+            if (state.bg) codes.push(...ansiColorParams(state.bg, true));
+            else codes.push(49);
+            return `\x1b[${codes.join(";")}m`;
+        }
+
+        function ansiResetTo(state) {
+            const hasState = state.styles.size > 0 || state.fg || state.bg;
+            return `\x1b[0m` + (hasState ? ansiStateCode(state) : "");
+        }
+
+        function ansiStateContains(parent, child) {
+            for (const style of parent.styles) if (!child.styles.has(style)) return false;
+            if (parent.fg && !child.fg) return false;
+            if (parent.bg && !child.bg) return false;
+            return true;
+        }
+
+        function ansiRgbFromHex(hex) {
+            let h = String(hex || "").replace("#", "");
+            if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+            h = h.padEnd(6, "0").slice(0, 6);
+            const parse = (i) => parseInt(h.slice(i, i + 2), 16) || 0;
+            return { type: "rgb", r: parse(0), g: parse(2), b: parse(4) };
+        }
+
+        function ansiElementState(element, parent) {
+            const state = {
+                styles: new Set(parent.styles),
+                fg: parent.fg,
+                bg: parent.bg
+            };
+            const applyColor = (color) => {
+                if (element.dataset.fg) state.fg = color;
+                else state.bg = color;
+            };
+
+            if (element.dataset && element.dataset.ansi256 !== undefined) {
+                applyColor({ type: "256", id: Math.max(0, Math.min(255, Number(element.dataset.ansi256) || 0)) });
+            } else if (element.dataset && element.dataset.hex) {
+                applyColor(ansiRgbFromHex(element.dataset.hex));
+            }
+
+            for (const className of element.classList) {
+                if (className === "ansi-256" || className === "ansi-rgb") continue;
+                if (!/^ansi-(\d+)$/.test(className)) continue;
+                const code = Number(className.slice(5));
+                if (code === 0) {
+                    state.styles.clear();
+                    state.fg = null;
+                    state.bg = null;
+                } else if (code === 1) state.styles.add(1);
+                else if (code === 3) state.styles.add(3);
+                else if (code === 4) state.styles.add(4);
+                else if (code === 9) state.styles.add(9);
+                else if (code === 22) state.styles.delete(1);
+                else if (code === 23) state.styles.delete(3);
+                else if (code === 24) state.styles.delete(4);
+                else if (code === 29) state.styles.delete(9);
+                else if (code === 39) state.fg = null;
+                else if (code === 49) state.bg = null;
+                else if (code >= 30 && code <= 37) state.fg = { type: "std", code };
+                else if (code >= 40 && code <= 47) state.bg = { type: "std", code };
+                else if (code >= 90 && code <= 97) state.fg = { type: "256", id: code - 90 + 8 };
+                else if (code >= 100 && code <= 107) state.bg = { type: "256", id: code - 100 + 8 };
+            }
+            return state;
+        }
+
+        function ansiRenderNodes(nodes, parentState) {
+            let output = "";
+            let state = parentState;
             for (const node of nodes) {
-                if (node.nodeType === 3) {
-                    if (node.textContent.length) {
-                        lastChange[2] = true;
-                        if (states.at(-1).fg === 2 && lastChange[0] == "fg")
-                            lastChange[0] = null;
-                        if (states.at(-1).bg === 2 && lastChange[0] == "bg")
-                            lastChange[0] = null;
-                    }
-                    text += node.textContent;
+                if (node.nodeType === Node.TEXT_NODE) {
+                    output += node.data;
                     continue;
                 }
                 if (node.nodeName === "BR") {
-                    text += "\n";
+                    output += "\n";
                     continue;
                 }
-                if (node.textContent === "") {
-                    continue;
-                }
+                if (node.nodeType !== Node.ELEMENT_NODE) continue;
+                if (node.textContent === "" && !node.querySelector("br")) continue;
 
-                const newState = Object.assign({}, states.at(-1));
-                let newChange = [null, null, false, 0];
-
-                if (node.dataset?.ansi256 !== undefined) {
-                    // 8-Bit 256-Color Sequence: \x1b[38;5;{ID}m or \x1b[48;5;{ID}m
-                    const id = +node.dataset.ansi256;
-                    const code256 = `\x1b[${node.dataset.fg ? 38 : 48};5;${id}m`;
-                    const channel = node.dataset.fg ? "fg" : "bg";
-                    newState[channel] = code256;
-                    newChange = [channel, code256, false, 0];
-                    states.push(newState);
-
-                    if (ENABLE_OPTIMIZE && styleReset && lastChange[0] == newChange[0]) {
-                        const lastReset = text.lastIndexOf("\x1b[0m");
-                        text = text.slice(0, lastReset) + text.slice(lastReset + 4);
-                    }
-                    if (!ENABLE_OPTIMIZE || (lastChange[0] != newChange[0] || lastChange[1] != newChange[1])) {
-                        if (ENABLE_OPTIMIZE && lastChange[0] == newChange[0] && !lastChange[2]) {
-                            const lastStyle = text.lastIndexOf("\x1b");
-                            text = text.slice(0, lastStyle);
-                        }
-                        text += code256;
-                    }
-                } else if (node.dataset?.hex) {
-                    // 24-Bit Truecolor RGB Sequence: \x1b[38;2;R;G;Bm or \x1b[48;2;R;G;Bm
-                    const rgbValues = [
-                        parseInt(node.dataset?.hex.slice(1, 3), 16),
-                        parseInt(node.dataset?.hex.slice(3, 5), 16),
-                        parseInt(node.dataset?.hex.slice(5, 7), 16)
-                    ];
-                    const rgbText = `\x1b[${node.dataset.fg ? 38 : 48};2;${rgbValues.join(";")}m`;
-                    newState[node.dataset.fg ? "fg" : "bg"] = rgbText;
-                    newChange = [node.dataset.fg ? "fg" : "bg", rgbText, false, 0];
-                    states.push(newState);
-
-                    if (ENABLE_OPTIMIZE && styleReset && lastChange[0] == newChange[0]) {
-                        const lastReset = text.lastIndexOf("\x1b[0m");
-                        text = text.slice(0, lastReset) + text.slice(lastReset + 4);
-                    }
-                    if (!ENABLE_OPTIMIZE || (lastChange[0] != newChange[0] || lastChange[1] != newChange[1])) {
-                        if (ENABLE_OPTIMIZE && lastChange[0] == newChange[0] && !lastChange[2]) {
-                            const lastStyle = text.lastIndexOf("\x1b");
-                            text = text.slice(0, lastStyle);
-                        }
-                        text += rgbText;
-                    }
-                } else {
-                    const ansiCode = +(node.className.split("-")[1]);
-                    if (ansiCode < 30) newState.st += `;${ansiCode}`;
-                    if (ansiCode >= 30 && ansiCode < 40) newState.fg = ansiCode;
-                    if (ansiCode >= 40) newState.bg = ansiCode;
-
-                    if (ansiCode < 30) newChange = [null, null, false, 0];
-                    if (ansiCode >= 30) newChange = ["fg", ansiCode, false, 0];
-                    if (ansiCode >= 40) newChange = ["bg", ansiCode, false, 0];
-                    states.push(newState);
-
-                    if (ansiCode < 30) {
-                        text += `\x1b[${newState.st};2m`;
-                    } else {
-                        if (ENABLE_OPTIMIZE && styleReset && lastChange[0] && lastChange[0] == newChange[0]) {
-                            const lastReset = text.lastIndexOf("\x1b[0m");
-                            text = text.slice(0, lastReset) + text.slice(lastReset + 4);
-                        }
-                        if (!ENABLE_OPTIMIZE || (lastChange[0] != newChange[0] || lastChange[1] != newChange[1])) {
-                            if (ENABLE_OPTIMIZE && lastChange[0] == newChange[0] && !lastChange[2]) {
-                                const lastStyle = text.lastIndexOf("\x1b");
-                                text = text.slice(0, lastStyle);
-                            }
-                            text += `\x1b[7;${(ansiCode >= 40) ? newState.bg : newState.fg}m`;
-                        }
-                    }
-                }
-
-                lastChange = newChange;
-                text += nodesToANSI(node.childNodes, states);
-                const poppedState = states.pop();
-
-                if (poppedState.st == states.at(-1).st &&
-                    poppedState.fg == states.at(-1).fg &&
-                    poppedState.bg == states.at(-1).bg) {
-                    styleReset = false;
-                } else {
-                    text += `\x1b[0m`;
-                    if (states.at(-1).st !== 2) text += (states.at(-1).st + "").split(";").map(s => `\x1b[${s};2m`).join("");
-                    if (states.at(-1).fg !== 2) text += (states.at(-1).fg + "").includes(";") ? states.at(-1).fg : `\x1b[7;${states.at(-1).fg}m`;
-                    if (states.at(-1).bg !== 2) text += (states.at(-1).bg + "").includes(";") ? states.at(-1).bg : `\x1b[7;${states.at(-1).bg}m`;
-                    styleReset = true;
-                }
+                const preState = state;
+                const childState = ansiElementState(node, preState);
+                output += ansiStateContains(preState, childState) ? ansiTransition(preState, childState) : ansiResetTo(childState);
+                output += ansiRenderNodes(node.childNodes, childState);
+                output += ansiResetTo(preState);
+                state = preState;
             }
-            lastChange[3]++;
-            if (lastChange[3] > 1)
-                lastChange[0] = null;
-            return text;
+            return output;
         }
 
-        function getANSIResult() {
-            lastChange = [null, null, true, 0];
-            styleReset = false;
-            return "```ansi\n" + nodesToANSI(textarea.childNodes, [{ fg: 2, bg: 2, st: 2 }]) + "\n```";
+        function nodesToANSI(nodes, states) {
+            return ansiRenderNodes(nodes, { styles: new Set(), fg: null, bg: null });
+        }
+
+        function buildANSI(includeFence) {
+            const body = nodesToANSI(textarea.childNodes);
+            return includeFence ? "```ansi\n" + body + "\n```" : body;
+        }
+
+        function getANSIBody() {
+            return buildANSI(false);
         }
 
         // Clipboard Copy with fallback & escalating streak messages
@@ -1542,7 +1885,7 @@
         }
 
         copybtn.onclick = () => {
-            const toCopy = getANSIResult();
+            const toCopy = buildANSI(fenceToggle.checked);
             copyTextToClipboard(toCopy).then(() => {
                 if (copyTimeout) clearTimeout(copyTimeout);
 
@@ -1558,7 +1901,7 @@
                     "Monster Copy!!!",
                     "GODLIKE!!!",
                     "BEYOND GODLIKE!!!!",
-                    Array(16).fill(0).reduce(p => p + String.fromCharCode(Math.floor(Math.random() * 65535)), "")
+                    Array.from({ length: 16 }, () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789~!@#$%^&*".charAt(Math.floor(Math.random() * 64))).join("")
                 ];
 
                 copybtn.style.backgroundColor = (copyCount <= 8) ? "#23a55a" : "#da373c";
@@ -1579,7 +1922,8 @@
             });
         };
 
-        // Initialize character counter on load
+        // Restore preferences and initialize the character counter
+        loadPrefs();
         updateTextLength();
     </script>
 </body>
