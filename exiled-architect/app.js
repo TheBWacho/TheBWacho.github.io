@@ -1367,6 +1367,7 @@ shareJsonBtn.onclick = async () => {
 
 refreshSavedPlans();
 applyLanguage();
+stats();
 
 /* ELIGRIV Reference Image Layer - safe local browser feature */
 (function(){
@@ -1690,15 +1691,6 @@ window.symmetryAxisMode = localStorage.getItem("ea_symmetry_axis_mode") || "cent
 
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setup);
   else setup();
-
-  const oldApplyLanguage = window.applyLanguage;
-  if(typeof oldApplyLanguage === "function" && !window.__EA_SYM_AXIS_LANG_PATCH__){
-    window.__EA_SYM_AXIS_LANG_PATCH__ = true;
-    window.applyLanguage = function(){
-      oldApplyLanguage.apply(this, arguments);
-      setTimeout(updateSymmetryAxisUI, 0);
-    };
-  }
 
   window.updateSymmetryAxisUI = updateSymmetryAxisUI;
 })();
@@ -2044,15 +2036,6 @@ canvas.addEventListener("mousedown", e=>{
 
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyWallButtonLabels);
   else applyWallButtonLabels();
-
-  const oldApplyLanguage = window.applyLanguage;
-  if(typeof oldApplyLanguage === "function" && !window.__EA_WALL_LABEL_PATCH__){
-    window.__EA_WALL_LABEL_PATCH__ = true;
-    window.applyLanguage = function(){
-      oldApplyLanguage.apply(this, arguments);
-      setTimeout(applyWallButtonLabels, 0);
-    };
-  }
 })();
  /* ELIGRIV force wall counts refresh */
 (function(){
@@ -2370,15 +2353,6 @@ canvas.addEventListener("mousedown", e=>{
 
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyPillarButtonLabels);
   else applyPillarButtonLabels();
-
-  const oldApplyLanguage = window.applyLanguage;
-  if(typeof oldApplyLanguage === "function" && !window.__EA_PILLAR_LABEL_PATCH__){
-    window.__EA_PILLAR_LABEL_PATCH__ = true;
-    window.applyLanguage = function(){
-      oldApplyLanguage.apply(this, arguments);
-      setTimeout(applyPillarButtonLabels, 0);
-    };
-  }
 })();
  /* ELIGRIV pillar count refresh */
 (function(){
@@ -2435,15 +2409,6 @@ canvas.addEventListener("mousedown", e=>{
 
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", setupPremiumUi);
   else setupPremiumUi();
-
-  const oldApplyLanguage = window.applyLanguage;
-  if(typeof oldApplyLanguage === "function" && !window.__EA_PREMIUM_LANG_PATCH__){
-    window.__EA_PREMIUM_LANG_PATCH__ = true;
-    window.applyLanguage = function(){
-      oldApplyLanguage.apply(this, arguments);
-      setTimeout(applyCleanUiLabel, 0);
-    };
-  }
 })();
  /* ELIGRIV bilingual wall/pillar panel translation safety */
 (function(){
@@ -2455,14 +2420,6 @@ canvas.addEventListener("mousedown", e=>{
       pillarToolText: "P = center pillar, O = corner pillar. Center pillar snaps to a piece center; corner pillar snaps to a corner."
     }
   };
-
-  function getEaLang(){
-    try{
-      if(typeof currentLang !== "undefined") return currentLang;
-      if(window.currentLang) return window.currentLang;
-    }catch(e){}
-    return "en";
-  }
 
   window.applyWallPillarPanelTranslations = function(){
     const lang = "en";
@@ -2483,15 +2440,6 @@ canvas.addEventListener("mousedown", e=>{
     document.addEventListener("DOMContentLoaded", window.applyWallPillarPanelTranslations);
   }else{
     window.applyWallPillarPanelTranslations();
-  }
-
-  const oldApplyLanguage = window.applyLanguage;
-  if(typeof oldApplyLanguage === "function" && !window.__EA_WALL_PILLAR_TRANSLATION_PATCH__){
-    window.__EA_WALL_PILLAR_TRANSLATION_PATCH__ = true;
-    window.applyLanguage = function(){
-      oldApplyLanguage.apply(this, arguments);
-      setTimeout(window.applyWallPillarPanelTranslations, 0);
-    };
   }
 })();
 
