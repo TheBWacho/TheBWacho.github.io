@@ -1,0 +1,63 @@
+:root {
+  --bg-surface: #000000;
+  --bg-header: rgba(0, 0, 0, 0.94);
+  --bg-container: #121212;
+  --bg-container-high: #1E1E1E;
+  --bg-table-head: #1A1A1A;
+  --bg-off-cell: #1E1E1E;
+  --text-primary: #FFFFFF;
+  --text-secondary: #D8DADA;
+  --text-muted: #8E9299;
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-outline: rgba(255, 255, 255, 0.3);
+  --primary: #CD040B;
+  --on-primary: #FFFFFF;
+  --primary-container: #CD040B;
+  --on-primary-container: #FFFFFF;
+  --secondary-container: #2A2A2A;
+  --on-secondary-container: #FFFFFF;
+  --today-col-bg: rgba(205, 4, 11, 0.12);
+}
+
+html.light {
+  --bg-surface: #F6F6F6;
+  --bg-header: rgba(255, 255, 255, 0.96);
+  --bg-container: #FFFFFF;
+  --bg-container-high: #EDEDED;
+  --bg-table-head: #000000;
+  --bg-off-cell: #F0F0F0;
+  --text-primary: #000000;
+  --text-secondary: #333333;
+  --text-muted: #747676;
+  --border-subtle: rgba(0, 0, 0, 0.12);
+  --border-outline: rgba(0, 0, 0, 0.28);
+  --primary: #CD040B;
+  --on-primary: #FFFFFF;
+  --primary-container: #CD040B;
+  --on-primary-container: #FFFFFF;
+  --secondary-container: #000000;
+  --on-secondary-container: #FFFFFF;
+  --today-col-bg: rgba(205, 4, 11, 0.08);
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
